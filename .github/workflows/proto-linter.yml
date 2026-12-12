@@ -2,7 +2,7 @@ name: Proto Linter
 
 on:
   push:
-    branches: [main]
+    branches: [main, personal]
   pull_request:
     branches: [main, personal]
     paths:

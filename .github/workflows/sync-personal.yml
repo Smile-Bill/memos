@@ -1,4 +1,4 @@
-name: Sync Upstream Stable
+name: Sync Upstream Main
 
 on:
   schedule:
@@ -29,30 +29,28 @@ jobs:
           HAS_SYNC_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN != '' }}
         shell: bash
         run: |
-          set -u
+          set -euo pipefail
 
-          tag="$(gh api repos/usememos/memos/releases/latest --jq .tag_name)"
-          if [[ ! "$tag" =~ ^[1-9][0-9]\.(0[1-9]|1[0-2])\.(0|[1-9][0-9]*)$ ]]; then
-            echo "::error::Unexpected upstream stable release tag: $tag"
-            exit 1
-          fi
-
-          git fetch --no-tags https://github.com/usememos/memos.git "refs/tags/$tag"
+          git fetch --no-tags https://github.com/usememos/memos.git refs/heads/main
           upstream_commit="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          upstream_short="${upstream_commit:0:12}"
           if git merge-base --is-ancestor "$upstream_commit" HEAD; then
-            printf 'Upstream stable %s is already on personal.\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
+            printf 'Upstream main at `%s` is already on `personal`.\n' "$upstream_short" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
 
-          branch="sync/$tag"
-          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --base personal --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          branch="sync/upstream-$upstream_short"
+          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --base personal --state open --limit 100 \
+            --json headRefName,isCrossRepository,url \
+            --jq 'map(select(.isCrossRepository == false and (.headRefName | startswith("sync/upstream-")))) | .[0].url // empty')"
           if [[ -n "$pr_url" ]]; then
             printf 'Sync pull request already open: %s\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           if [[ "$HAS_SYNC_TOKEN" != true ]]; then
-            printf 'Upstream stable %s is available. Merge it on %s locally or configure PERSONAL_SYNC_TOKEN to open the pull request automatically.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
-            echo "::error::Upstream stable $tag is available and needs a sync pull request."
+            printf 'Upstream main at `%s` is available. Merge it on `%s` locally or configure `PERSONAL_SYNC_TOKEN` to open a sync pull request automatically.\n' \
+              "$upstream_short" "$branch" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::PERSONAL_SYNC_TOKEN is required to open a pull request for upstream main at $upstream_short."
             exit 1
           fi
 
@@ -60,23 +58,25 @@ jobs:
           if [[ -n "$remote_branch" ]]; then
             git fetch --no-tags origin "refs/heads/$branch"
             if ! git merge-base --is-ancestor "$upstream_commit" FETCH_HEAD; then
-              echo "::error::$branch already exists without upstream $tag. Review the branch before retrying."
+              echo "::error::$branch already exists without upstream commit $upstream_short. Review the branch before retrying."
               exit 1
             fi
           else
             git switch -c "$branch"
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            if ! git merge --no-ff -m "Merge upstream stable $tag" "$upstream_commit"; then
-              printf 'Upstream %s needs a manual merge on branch %s.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
+            if ! git merge --no-ff -m "Merge upstream main at $upstream_short" "$upstream_commit"; then
+              printf 'Upstream main at `%s` needs a manual merge on `%s`.\n' "$upstream_short" "$branch" >> "$GITHUB_STEP_SUMMARY"
+              git diff --name-only --diff-filter=U | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             git push origin "HEAD:refs/heads/$branch"
           fi
 
           gh pr create --repo "$GITHUB_REPOSITORY" --base personal --head "$branch" \
-            --title "chore(sync): merge upstream stable $tag" \
-            --body "Upstream release: https://github.com/usememos/memos/releases/tag/$tag
+            --title "chore(sync): merge upstream main at $upstream_short" \
+            --body-file - >> "$GITHUB_STEP_SUMMARY" <<EOF
+          Merge [upstream main at $upstream_short](https://github.com/usememos/memos/commit/$upstream_commit) into \`personal\`.
 
-          Use a merge commit to preserve upstream history. Publishing a personal image is a separate tag push." \
-            >> "$GITHUB_STEP_SUMMARY"
+          Use a merge commit to preserve the upstream commit history.
+          EOF
