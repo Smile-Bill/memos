@@ -433,7 +433,7 @@ func TestImportMemoExportDiaryUIDConflict(t *testing.T) {
 	_, err = ts.Service.DeleteMemo(ownerCtx, &apipb.DeleteMemoRequest{Name: reference.Name})
 	require.NoError(t, err)
 
-	unlocked := directDiaryContext(t, ts, ownerCtx, "diary-password")
+	unlocked := directDiaryContext(ownerCtx, t, ts, "diary-password")
 	_, err = ts.Service.UpdateMemo(unlocked, &apipb.UpdateMemoRequest{
 		Memo:       &apipb.Memo{Name: original.Name, Diary: new(true), Content: "current diary content"},
 		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"diary", "content"}},

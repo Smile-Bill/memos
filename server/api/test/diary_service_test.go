@@ -31,7 +31,7 @@ import (
 	"github.com/usememos/memos/server/fileserver"
 )
 
-func directDiaryContext(t *testing.T, ts *TestService, ctx context.Context, password string) context.Context {
+func directDiaryContext(ctx context.Context, t *testing.T, ts *TestService, password string) context.Context {
 	t.Helper()
 	setup := api.WithHeaderCarrier(ctx)
 	_, err := ts.Service.SetDiaryPassword(setup, &apipb.SetDiaryPasswordRequest{Password: password})
@@ -56,10 +56,10 @@ func TestDiaryVisibilityTimelineAndExclusion(t *testing.T) {
 	owner, err := ts.CreateRegularUser(ctx, "diary-timeline-owner")
 	require.NoError(t, err)
 	ownerCtx := ts.CreateUserContext(ctx, owner.ID)
-	unlocked := directDiaryContext(t, ts, ownerCtx, "diary-password")
+	unlocked := directDiaryContext(ownerCtx, t, ts, "diary-password")
 	other, err := ts.CreateHostUser(ctx, "diary-timeline-other")
 	require.NoError(t, err)
-	otherCtx := directDiaryContext(t, ts, ts.CreateUserContext(ctx, other.ID), "other-password")
+	otherCtx := directDiaryContext(ts.CreateUserContext(ctx, other.ID), t, ts, "other-password")
 
 	create := func(ctx context.Context, id, content, date string, diary bool, visibility apipb.Visibility) *apipb.Memo {
 		t.Helper()
@@ -263,7 +263,12 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 	_, err = diaryClient.VerifyDiaryPassword(ctx, wrong)
 	require.Equal(t, connect.CodePermissionDenied, connect.CodeOf(err))
 
-	rest := func(method, path string, body io.Reader, rawCookie *http.Cookie) *http.Response {
+	type restResponse struct {
+		status  int
+		cookies []*http.Cookie
+		body    []byte
+	}
+	rest := func(method, path string, body io.Reader, rawCookie *http.Cookie) restResponse {
 		t.Helper()
 		req, err := http.NewRequestWithContext(ctx, method, server.URL+path, body)
 		require.NoError(t, err)
@@ -276,23 +281,25 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 		}
 		response, err := client.Do(req)
 		require.NoError(t, err)
-		t.Cleanup(func() { _ = response.Body.Close() })
-		return response
+		defer response.Body.Close()
+		data, err := io.ReadAll(response.Body)
+		require.NoError(t, err)
+		return restResponse{status: response.StatusCode, cookies: response.Cookies(), body: data}
 	}
 
 	// REST sets a standard browser cookie, and Connect reads it from the same jar.
 	verification := rest(http.MethodPost, "/api/diary:verify", strings.NewReader(`{"password":"initial"}`), nil)
-	require.Equal(t, http.StatusOK, verification.StatusCode)
-	cookie := requireDiaryCookie(t, verification.Cookies())
+	require.Equal(t, http.StatusOK, verification.status)
+	cookie := requireDiaryCookie(t, verification.cookies)
 	require.True(t, cookie.HttpOnly)
 	require.Equal(t, http.SameSiteLaxMode, cookie.SameSite)
 	require.Equal(t, "/", cookie.Path)
 	require.WithinDuration(t, time.Now().Add(30*time.Minute), cookie.Expires, 3*time.Second)
 
 	wireStatus := rest(http.MethodGet, "/api/diary/status", nil, nil)
-	require.Equal(t, http.StatusOK, wireStatus.StatusCode)
+	require.Equal(t, http.StatusOK, wireStatus.status)
 	var payload map[string]bool
-	require.NoError(t, json.NewDecoder(wireStatus.Body).Decode(&payload))
+	require.NoError(t, json.Unmarshal(wireStatus.body, &payload))
 	require.Equal(t, map[string]bool{"enabled": true, "unlocked": true}, payload)
 
 	memoClient := apiconnect.NewMemoServiceClient(client, server.URL)
@@ -322,10 +329,8 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 
 	filePath := "/file/" + attachment.Msg.Name
 	file := rest(http.MethodGet, filePath, nil, nil)
-	require.Equal(t, http.StatusOK, file.StatusCode)
-	contents, err := io.ReadAll(file.Body)
-	require.NoError(t, err)
-	require.Equal(t, "private attachment", string(contents))
+	require.Equal(t, http.StatusOK, file.status)
+	require.Equal(t, "private attachment", string(file.body))
 	library := connect.NewRequest(&apipb.ListAttachmentsRequest{})
 	library.Header().Set("Authorization", bearer)
 	publicLibrary, err := attachmentClient.ListAttachments(ctx, library)
@@ -338,8 +343,8 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 	require.NoError(t, err)
 	require.Negative(t, requireDiaryCookie(t, (&http.Response{Header: lockedResponse.Header()}).Cookies()).MaxAge)
 	replayed := rest(http.MethodGet, "/api/diary/memos", nil, refreshed)
-	require.Equal(t, http.StatusUnauthorized, replayed.StatusCode)
-	require.Equal(t, http.StatusUnauthorized, rest(http.MethodGet, filePath, nil, nil).StatusCode)
+	require.Equal(t, http.StatusUnauthorized, replayed.status)
+	require.Equal(t, http.StatusUnauthorized, rest(http.MethodGet, filePath, nil, nil).status)
 
 	verify := connect.NewRequest(&apipb.VerifyDiaryPasswordRequest{Password: "initial"})
 	verify.Header().Set("Authorization", bearer)
@@ -356,7 +361,7 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 	webURL, err := url.Parse(server.URL)
 	require.NoError(t, err)
 	require.Empty(t, jar.Cookies(webURL))
-	require.Equal(t, http.StatusUnauthorized, rest(http.MethodGet, "/api/diary/memos", nil, fresh).StatusCode)
+	require.Equal(t, http.StatusUnauthorized, rest(http.MethodGet, "/api/diary/memos", nil, fresh).status)
 }
 
 func requireDiaryCookie(t *testing.T, cookies []*http.Cookie) *http.Cookie {
@@ -375,7 +380,7 @@ func TestDiaryPasswordAttemptsAreRateLimited(t *testing.T) {
 	ts := NewTestService(t)
 	t.Cleanup(ts.Cleanup)
 	user := createPasswordUser(ctx, t, ts, "diary-rate-owner", "account-password")
-	userCtx := directDiaryContext(t, ts, ts.CreateUserContext(ctx, user.ID), "diary-password")
+	userCtx := directDiaryContext(ts.CreateUserContext(ctx, user.ID), t, ts, "diary-password")
 	ts.Service.RateLimiter = ratelimit.NewMemoryLimiter(limitedPolicy(ratelimit.ScopeSignInAccount, 2))
 	for range 2 {
 		_, err := ts.Service.VerifyDiaryPassword(userCtx, &apipb.VerifyDiaryPasswordRequest{Password: "wrong"})
@@ -392,7 +397,7 @@ func TestDiaryMutationWebhooksExcludeEntries(t *testing.T) {
 	t.Cleanup(ts.Cleanup)
 	user, err := ts.CreateRegularUser(ctx, "diary-webhook-owner")
 	require.NoError(t, err)
-	ownerCtx := directDiaryContext(t, ts, ts.CreateUserContext(ctx, user.ID), "diary-password")
+	ownerCtx := directDiaryContext(ts.CreateUserContext(ctx, user.ID), t, ts, "diary-password")
 	received := make(chan []byte, 8)
 	receiver := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		body, err := io.ReadAll(r.Body)
