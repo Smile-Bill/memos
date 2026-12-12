@@ -18,7 +18,7 @@ const (
 	MemoReadDenialPermission
 )
 
-// MemoReadClass describes whether the resource is anonymously readable.
+// MemoReadClass describes the resource’s audience and caching policy.
 type MemoReadClass int
 
 const (
@@ -26,6 +26,8 @@ const (
 	MemoReadClassPrivate MemoReadClass = iota
 	// MemoReadClassPublic is for resources currently readable without credentials.
 	MemoReadClassPublic
+	// MemoReadClassDiary is for diary reads that require an unlocked creator session.
+	MemoReadClassDiary
 )
 
 // MemoReadDecision is the outcome of evaluating memo read access.
@@ -68,9 +70,8 @@ func IsInstanceAdmin(user *store.User) bool {
 	return IsActiveUser(user) && user.Role == store.RoleAdmin
 }
 
-// CanManageMemo reports whether the actor may perform author-level operations
-// on the memo: the active author, or an instance administrator.
-func CanManageMemo(actor *store.User, memo *store.Memo) bool {
+// IsMemoCreatorOrInstanceAdmin checks authority independent of Space membership.
+func IsMemoCreatorOrInstanceAdmin(actor *store.User, memo *store.Memo) bool {
 	return memo != nil && ownsOrAdministers(actor, memo.CreatorID)
 }
 

@@ -120,14 +120,63 @@ func (s *Store) Migrate(ctx context.Context) error {
 		return errors.Errorf("cannot downgrade schema version from %s to %s", instanceBasicSetting.SchemaVersion, currentSchemaVersion)
 	}
 	// Apply migrations if needed.
+	// The diary release also recorded 26.12.1, before upstream assigned that version
+	// to the embedding table. Its migration is safe to replay on either schema.
+	if instanceBasicSetting.SchemaVersion == "26.12.1" {
+		if err := s.runStandaloneMigration(ctx, "26.12/00__add_memo_embedding.sql"); err != nil {
+			return err
+		}
+	}
+
 	if order < 0 {
 		if err := s.applyMigrations(ctx, instanceBasicSetting.SchemaVersion, currentSchemaVersion); err != nil {
 			return errors.Wrap(err, "failed to apply migrations")
 		}
 	}
 
+	if err := s.ensureDiarySchema(ctx); err != nil {
+		return err
+	}
 	if err := s.initializeInstanceAccessSetting(ctx); err != nil {
 		return errors.Wrap(err, "failed to initialize instance access setting")
+	}
+	return nil
+}
+
+// The fork's diary column has its own migration so future upstream sequence numbers
+// stay available. Apply it after upstream SQL, which may rebuild the memo table.
+func (s *Store) ensureDiarySchema(ctx context.Context) error {
+	hasColumn, err := s.memoHasDiaryColumn(ctx)
+	if err != nil || hasColumn {
+		return err
+	}
+	return s.runStandaloneMigration(ctx, "DIARY.sql")
+}
+
+func (s *Store) memoHasDiaryColumn(ctx context.Context) (bool, error) {
+	rows, err := s.driver.GetDB().QueryContext(ctx, "SELECT * FROM memo WHERE 1 = 0")
+	if err != nil {
+		return false, errors.Wrap(err, "inspect memo schema")
+	}
+	defer rows.Close()
+	columns, err := rows.Columns()
+	if err != nil {
+		return false, errors.Wrap(err, "list memo columns")
+	}
+	if err := rows.Err(); err != nil {
+		return false, errors.Wrap(err, "read memo schema")
+	}
+	return slices.Contains(columns, "diary"), nil
+}
+
+func (s *Store) runStandaloneMigration(ctx context.Context, name string) error {
+	path := s.getMigrationBasePath() + name
+	stmt, err := migrationFS.ReadFile(path)
+	if err != nil {
+		return errors.Wrapf(err, "read migration %s", path)
+	}
+	if _, err := s.driver.GetDB().ExecContext(ctx, string(stmt)); err != nil {
+		return errors.Wrapf(err, "execute migration %s", path)
 	}
 	return nil
 }

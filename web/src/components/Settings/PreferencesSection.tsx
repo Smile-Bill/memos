@@ -182,6 +182,14 @@ const PreferencesSection = () => {
             />
           </SettingListItem>
 
+          <SettingListItem label={t("memo.full-width")} description={t("memo.full-width-hint")}>
+            <Switch
+              aria-label={t("memo.full-width")}
+              checked={devicePreferences.fullWidth}
+              onCheckedChange={(fullWidth) => updateDevicePreferences({ fullWidth })}
+            />
+          </SettingListItem>
+
           <SettingListItem label={t("memo.include-comments")} description={t("memo.include-comments-hint")}>
             <Switch
               aria-label={t("memo.include-comments")}

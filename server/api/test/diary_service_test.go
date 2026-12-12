@@ -266,6 +266,7 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 	type restResponse struct {
 		status  int
 		cookies []*http.Cookie
+		header  http.Header
 		body    []byte
 	}
 	rest := func(method, path string, body io.Reader, rawCookie *http.Cookie) restResponse {
@@ -284,7 +285,7 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 		defer response.Body.Close()
 		data, err := io.ReadAll(response.Body)
 		require.NoError(t, err)
-		return restResponse{status: response.StatusCode, cookies: response.Cookies(), body: data}
+		return restResponse{status: response.StatusCode, cookies: response.Cookies(), header: response.Header, body: data}
 	}
 
 	// REST sets a standard browser cookie, and Connect reads it from the same jar.
@@ -330,6 +331,7 @@ func TestDiaryConnectAndRESTCookies(t *testing.T) {
 	filePath := "/file/" + attachment.Msg.Name
 	file := rest(http.MethodGet, filePath, nil, nil)
 	require.Equal(t, http.StatusOK, file.status)
+	require.Equal(t, "true", file.header.Get("X-Memos-Diary"))
 	require.Equal(t, "private attachment", string(file.body))
 	library := connect.NewRequest(&apipb.ListAttachmentsRequest{})
 	library.Header().Set("Authorization", bearer)

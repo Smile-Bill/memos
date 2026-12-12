@@ -1,5 +1,6 @@
 import { type ReactNode, Suspense, useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCanManageMemo } from "@/hooks/useCanManageMemo";
 import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoByName, useMemoRecord, useUpdateMemo } from "@/hooks/useMemoQueries";
 import type { MemoSuggestion } from "@/lib/memo-suggestions";
@@ -7,7 +8,6 @@ import { cn } from "@/lib/utils";
 import { type Location, type Memo, Visibility } from "@/types/proto/api/memo_service_pb";
 import { lazyWithReload } from "@/utils/lazy";
 import { convertVisibilityFromString } from "@/utils/memo";
-import { canManageMemo } from "@/utils/user";
 import { draftKeyFor, type MemoEditIdentity, migrateLegacyDraft } from "./edit/draftKey";
 import { canChooseSpaceFor, defaultVisibilityFor, initialEditorState } from "./edit/initialState";
 import { cacheService } from "./edit/services/cacheService";
@@ -115,7 +115,7 @@ export type MemoEditorProps = MemoEditorViewProps | MemoEditorEditProps | MemoEd
 /**
  * A memo, shown or edited. In view mode it reads the memo by name from whatever query
  * already holds it (a list, a comment page, a detail) and shows it read-only; a viewer
- * who can manage the memo ticks its task items, and each tick is saved through the memo
+ * who can edit its content ticks its task items, and each tick is saved through the memo
  * mutation, so every copy of the memo on the page follows at once. In edit mode, for an
  * existing memo by name or a new memo from a draft seed, it owns the draft store,
  * initialized once from the memo or the persisted draft, and renders the editing
@@ -131,6 +131,7 @@ export const MemoEditor = (props: MemoEditorProps) => {
 const MemoEditorView = ({ name, compact, parentPage, className, contentClassName, onClick, onDoubleClick }: MemoEditorViewProps) => {
   const { data: memo } = useMemoByName(name);
   const currentUser = useCurrentUser();
+  const canManage = useCanManageMemo(memo, currentUser);
   const { mutate: updateMemo } = useUpdateMemo(name);
   if (!memo) return null;
 
@@ -143,7 +144,7 @@ const MemoEditorView = ({ name, compact, parentPage, className, contentClassName
       attachments={memo.attachments}
       parentPage={parentPage}
       compact={compact}
-      onTaskToggle={canManageMemo(memo, currentUser) ? handleTaskToggle : undefined}
+      onTaskToggle={canManage ? handleTaskToggle : undefined}
       className={className}
       contentClassName={contentClassName}
       onClick={onClick}
@@ -218,8 +219,23 @@ interface EditingSessionProps extends MemoEditingProps {
   defaultCreateTime?: Date;
 }
 
-/** One session over one identity: the draft store is created once, so a new identity is a new key. */
-const EditingSession = ({
+/**
+ * One session over one identity. A restored draft can be given up for the memo as it is
+ * now: the draft is dropped and the session starts again, which a new key does.
+ */
+const EditingSession = (props: EditingSessionProps) => {
+  const currentUser = useCurrentUser();
+  const [generation, setGeneration] = useState(0);
+  const draftKey = cacheService.key(currentUser?.name ?? "", draftKeyFor(props.identity));
+  const useCurrentMemo = () => {
+    cacheService.clear(draftKey);
+    setGeneration((value) => value + 1);
+  };
+  return <EditingSessionBody key={generation} {...props} draftKey={draftKey} onUseCurrentMemo={props.memo ? useCurrentMemo : undefined} />;
+};
+
+/** The draft store is created once per mount, so a new identity or a restart is a new key. */
+const EditingSessionBody = ({
   identity,
   memo,
   parentMemoName,
@@ -228,12 +244,13 @@ const EditingSession = ({
   defaultDiary,
   defaultLocation,
   defaultCreateTime,
+  draftKey,
+  onUseCurrentMemo,
   ...editing
-}: EditingSessionProps) => {
+}: EditingSessionProps & { draftKey: string; onUseCurrentMemo?: () => void }) => {
   const currentUser = useCurrentUser();
   const { userGeneralSetting } = useAuth();
   const username = currentUser?.name ?? "";
-  const draftKey = cacheService.key(username, draftKeyFor(identity));
   const defaultVisibility = defaultDiary
     ? Visibility.PRIVATE
     : defaultVisibilityFor({
@@ -267,6 +284,7 @@ const EditingSession = ({
         defaultDiary={defaultDiary}
         defaultCreateTime={defaultCreateTime}
         draftKey={draftKey}
+        onUseCurrentMemo={onUseCurrentMemo}
         {...editing}
       />
     </EditorProvider>

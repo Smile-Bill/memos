@@ -26,7 +26,7 @@ func dropDiaryColumn(ctx context.Context, t *testing.T, ts *store.Store, driver 
 // TestMemoDiarySchema exercises the same data and constraint on fresh and upgraded databases.
 func TestMemoDiarySchema(t *testing.T) {
 	t.Parallel()
-	for _, setup := range []string{"fresh", "upgraded"} {
+	for _, setup := range []string{"fresh", "upgraded", "previous-personal", "previous-upstream"} {
 		t.Run(setup, func(t *testing.T) {
 			ctx := context.Background()
 			ts := NewTestingStore(ctx, t)
@@ -35,15 +35,32 @@ func TestMemoDiarySchema(t *testing.T) {
 			require.NoError(t, err)
 			regular, err := ts.CreateMemo(ctx, &store.Memo{UID: "regular-note", CreatorID: user.ID, Content: "preserved", Visibility: store.Public})
 			require.NoError(t, err)
-			if setup == "upgraded" {
+			var entry *store.Memo
+			if setup == "upgraded" || setup == "previous-upstream" {
 				dropDiaryColumn(ctx, t, ts, getDriverFromEnv())
+			}
+			if setup == "upgraded" || setup == "previous-personal" {
+				_, err := ts.GetDriver().GetDB().ExecContext(ctx, "DROP TABLE memo_embedding")
+				require.NoError(t, err)
+			}
+			diaryMemo := &store.Memo{UID: "diary-note", CreatorID: user.ID, Content: "private", Visibility: store.Private, Diary: true}
+			if setup == "previous-personal" {
+				entry, err = ts.CreateMemo(ctx, diaryMemo)
+				require.NoError(t, err)
+			}
+			if setup == "upgraded" {
 				setSchemaVersion(ctx, t, ts, "26.11.1")
+			}
+			if setup != "fresh" {
 				require.NoError(t, ts.Migrate(ctx))
 				require.NoError(t, ts.Migrate(ctx), "upgrades are safe to restart")
 			}
-
-			entry, err := ts.CreateMemo(ctx, &store.Memo{UID: "diary-note", CreatorID: user.ID, Content: "private", Visibility: store.Private, Diary: true})
+			_, err = ts.GetMemoEmbeddingStats(ctx, "test-model")
 			require.NoError(t, err)
+			if entry == nil {
+				entry, err = ts.CreateMemo(ctx, diaryMemo)
+				require.NoError(t, err)
+			}
 			memos, err := ts.ListMemos(ctx, &store.FindMemo{CreatorID: &user.ID})
 			require.NoError(t, err)
 			require.Len(t, memos, 1)

@@ -1,5 +1,6 @@
 import { BinaryReader } from "@bufbuild/protobuf/wire";
 import { type Code, ConnectError } from "@connectrpc/connect";
+import { gotNoAnswer } from "@/lib/offline/reachability";
 import { formatFileSize } from "@/utils/format";
 import { translate } from "@/utils/i18n";
 
@@ -68,6 +69,12 @@ function decodeErrorInfo(bytes: Uint8Array): ErrorInfo {
   return info;
 }
 
+/** The translated wording of a reason the server gives for a failed AI provider call, or undefined for another reason. */
+export function describeAIFailureReason(reason: string): string | undefined {
+  const key = AI_FAILURE_MESSAGES[reason as AIFailureReason];
+  return key ? translate(key) : undefined;
+}
+
 /** Returns the ErrorInfo detail carried by a Connect error, if any. */
 export function getErrorInfo(error: unknown): ErrorInfo | undefined {
   if (!(error instanceof ConnectError)) {
@@ -109,9 +116,12 @@ export function getQuotaExceededMessage(error: unknown): string | undefined {
   if (info?.reason !== ERROR_REASON_QUOTA_EXCEEDED) {
     return undefined;
   }
-  const limit = Number(info.metadata.limit ?? "");
-  const usage = Number(info.metadata.usage ?? "");
-  switch (info.metadata.metric) {
+  return describeQuota(info.metadata.metric, Number(info.metadata.limit ?? ""), Number(info.metadata.usage ?? ""));
+}
+
+/** A usage limit in words, by the server's name for the metric. */
+export function describeQuota(metric: string | undefined, limit: number, usage = 0): string {
+  switch (metric) {
     case "MEMO_COUNT":
       return translate("error.quota-memo-count", { limit });
     case "STORAGE_BYTES":
@@ -138,6 +148,11 @@ export function hasConnectCode(error: unknown, ...codes: Code[]): error is Conne
 }
 
 export function getErrorMessage(error: unknown, fallback = translate("common.unknown-error")): string {
+  // The browser's own words for a request that got no answer ("Failed to fetch", "Load
+  // failed") tell the user nothing. Say what happened instead.
+  if (gotNoAnswer(error)) {
+    return translate("offline.unreachable-description");
+  }
   if (error instanceof ConnectError) {
     const retryAfter = getRetryAfterSeconds(error);
     if (retryAfter !== undefined) {
@@ -150,9 +165,9 @@ export function getErrorMessage(error: unknown, fallback = translate("common.unk
     if (limitMessage !== undefined) {
       return limitMessage;
     }
-    const aiFailure = AI_FAILURE_MESSAGES[getErrorInfo(error)?.reason as keyof typeof AI_FAILURE_MESSAGES];
+    const aiFailure = describeAIFailureReason(getErrorInfo(error)?.reason ?? "");
     if (aiFailure) {
-      return translate(aiFailure);
+      return aiFailure;
     }
     return error.rawMessage || fallback;
   }

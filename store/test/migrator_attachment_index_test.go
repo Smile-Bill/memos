@@ -44,6 +44,9 @@ func TestMigrationAttachmentIndex(t *testing.T) {
 	_, err = ts.GetDriver().GetDB().ExecContext(ctx, query)
 	require.NoError(t, err)
 	dropDiaryColumn(ctx, t, ts, driver)
+	// Schema 26.10.1 also predates the memo_embedding table.
+	_, err = ts.GetDriver().GetDB().ExecContext(ctx, "DROP TABLE memo_embedding")
+	require.NoError(t, err)
 	setSchemaVersion(ctx, t, ts, "26.10.1")
 	require.NoError(t, ts.Migrate(ctx))
 	requireLookupIndexes(ctx, t, ts, driver)
