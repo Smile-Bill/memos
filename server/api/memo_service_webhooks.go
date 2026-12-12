@@ -36,6 +36,10 @@ func (s *APIService) DispatchMemoCommentCreatedWebhook(
 	comment, relatedMemo *store.Memo,
 	relatedMemoCreatorID int32,
 ) error {
+	// Mutation webhooks receive their subjects directly rather than listing memos.
+	if comment.Diary || relatedMemo.Diary {
+		return nil
+	}
 	receiver, err := s.Store.GetUser(ctx, &store.FindUser{ID: &relatedMemoCreatorID})
 	if err != nil {
 		return err
@@ -84,6 +88,9 @@ func (s *APIService) DispatchMemoCommentCreatedWebhook(
 }
 
 func (s *APIService) dispatchMemoRelatedWebhook(ctx context.Context, memo *apipb.Memo, activityType string) error {
+	if memo.GetDiary() {
+		return nil
+	}
 	creator, err := ResolveUserByName(ctx, s.Store, memo.Creator)
 	if err != nil {
 		return status.Errorf(codes.InvalidArgument, "invalid memo creator")

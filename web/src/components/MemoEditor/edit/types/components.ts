@@ -27,6 +27,7 @@ export interface EditSessionProps {
   defaultSpace?: string;
   /** The audience a new memo or comment starts with, and returns to after each save; see `defaultVisibilityFor`. */
   defaultVisibility?: Visibility;
+  defaultDiary?: boolean;
   /** A callback can decide whether focus is still appropriate after draft restoration. */
   autoFocus?: boolean | (() => boolean);
   /**
@@ -89,6 +90,7 @@ export interface EditorToolbarProps {
   space?: string;
   /** Only unscoped, new top-level memos can choose a destination. */
   canChooseSpace?: boolean;
+  canMarkDiary?: boolean;
   /** The audience the draft started with: a new memo placed in a Space leaves it for the Space's members, and returns to it. */
   defaultVisibility?: Visibility;
   onAudioRecorderClick: () => void;

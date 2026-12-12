@@ -7,6 +7,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/usememos/memos/core/diary"
 	"github.com/usememos/memos/core/memopayload"
 	apipb "github.com/usememos/memos/proto/gen/api"
 	"github.com/usememos/memos/store"
@@ -39,11 +40,20 @@ func (s *APIService) prepareMemoCreate(ctx context.Context, user *store.User, in
 	if err != nil {
 		return nil, err
 	}
+	if err := diary.ValidateVisibility(input.GetDiary(), visibility); err != nil {
+		return nil, diaryError(err)
+	}
+	if input.GetDiary() {
+		if err := s.requireUnlockedDiary(ctx, user.ID); err != nil {
+			return nil, err
+		}
+	}
 	memo := &store.Memo{
 		UID:        uid,
 		CreatorID:  user.ID,
 		Content:    input.Content,
 		Visibility: visibility,
+		Diary:      input.GetDiary(),
 	}
 	if input.Space != nil && input.GetSpace() != "" {
 		space, err := s.resolveSpaceForMemoPlacement(ctx, input.GetSpace(), user)

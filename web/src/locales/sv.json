@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Inloggning är inte tillgänglig",
     "signups-closed-description": "Nya konton är inaktiverade på den här instansen. Kontakta administratören om du behöver åtkomst."
   },
+  "diary": {
+    "account-password": "Kontots lösenord",
+    "current-password": "Nuvarande lösenord för dagboken",
+    "current-password-if-set": "Nuvarande lösenord för dagboken (om det är angivet)",
+    "disable": "Inaktivera dagboken",
+    "empty": "Inga dagboksanteckningar här.",
+    "enable": "Aktivera dagboken",
+    "incorrect-password": "Fel lösenord.",
+    "lock": "Lås dagboken",
+    "password": "Dagbokens lösenord",
+    "password-length": "Använd ett lösenord på 1 till 72 byte.",
+    "reset": "Återställ dagbokens lösenord",
+    "unlock": "Lås upp dagboken"
+  },
   "common": {
     "about": "Om",
     "add": "Lägg till",
@@ -503,6 +517,9 @@
     "back-to-top": "Tillbaka till toppen"
   },
   "setting": {
+    "diary": {
+      "label": "Dagbok"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Åtkomsttoken kopierad till urklipp",
       "access-token-deleted": "Åtkomsttoken `{{description}}` raderad",

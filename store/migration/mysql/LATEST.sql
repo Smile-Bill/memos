@@ -62,7 +62,9 @@ CREATE TABLE `memo` (
   `visibility` VARCHAR(256) NOT NULL DEFAULT 'PRIVATE',
   `pinned` BOOLEAN NOT NULL DEFAULT FALSE,
   `payload` JSON NOT NULL,
-  `space_id` INT DEFAULT NULL
+  `space_id` INT DEFAULT NULL,
+  `diary` BOOLEAN NOT NULL DEFAULT FALSE,
+  CONSTRAINT memo_diary_private CHECK (NOT diary OR visibility = 'PRIVATE')
 );
 
 CREATE INDEX `idx_memo_space_id` ON `memo`(`space_id`, `row_status`, `created_ts`, `id`);

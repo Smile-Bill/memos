@@ -430,6 +430,191 @@ paths:
                         application/json:
                             schema:
                                 $ref: '#/components/schemas/Status'
+    /api/diary/memos:
+        get:
+            tags:
+                - DiaryService
+            description: ListDiaryMemos lists the caller's diary entries and refreshes the unlock session.
+            operationId: DiaryService_ListDiaryMemos
+            parameters:
+                - name: date
+                  in: query
+                  description: Optional. A calendar day in YYYY-MM-DD format.
+                  schema:
+                    type: string
+                - name: month
+                  in: query
+                  description: Optional. A calendar month in YYYY-MM format.
+                  schema:
+                    type: string
+                - name: tag
+                  in: query
+                  description: Optional. One exact tag, without the leading hash.
+                  schema:
+                    type: string
+                - name: pageSize
+                  in: query
+                  description: Optional. Defaults to 50 and is capped at 1000.
+                  schema:
+                    type: integer
+                    format: int32
+                - name: pageToken
+                  in: query
+                  description: Optional. A token from the previous page.
+                  schema:
+                    type: string
+                - name: timeZone
+                  in: query
+                  description: Optional. An IANA time zone for calendar days and months. Defaults to UTC.
+                  schema:
+                    type: string
+                - name: filter
+                  in: query
+                  description: Optional. A CEL filter applied to the timeline entries, such as a saved view.
+                  schema:
+                    type: string
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/ListDiaryMemosResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary/password:
+        post:
+            tags:
+                - DiaryService
+            description: SetDiaryPassword enables the diary or changes its password.
+            operationId: DiaryService_SetDiaryPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/SetDiaryPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary/password:reset:
+        post:
+            tags:
+                - DiaryService
+            description: ResetDiaryPassword replaces an existing diary password using the account password.
+            operationId: DiaryService_ResetDiaryPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/ResetDiaryPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary/status:
+        get:
+            tags:
+                - DiaryService
+            description: GetDiaryStatus reports whether the diary is enabled and unlocked.
+            operationId: DiaryService_GetDiaryStatus
+            responses:
+                "200":
+                    description: OK
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/GetDiaryStatusResponse'
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary:disable:
+        post:
+            tags:
+                - DiaryService
+            description: DisableDiary locks and disables the diary while retaining its entries.
+            operationId: DiaryService_DisableDiary
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/DisableDiaryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary:lock:
+        post:
+            tags:
+                - DiaryService
+            description: LockDiary ends the user's diary unlock session.
+            operationId: DiaryService_LockDiary
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/LockDiaryRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
+    /api/diary:verify:
+        post:
+            tags:
+                - DiaryService
+            description: VerifyDiaryPassword unlocks the diary and sets an HTTP-only cookie.
+            operationId: DiaryService_VerifyDiaryPassword
+            requestBody:
+                content:
+                    application/json:
+                        schema:
+                            $ref: '#/components/schemas/VerifyDiaryPasswordRequest'
+                required: true
+            responses:
+                "200":
+                    description: OK
+                    content: {}
+                default:
+                    description: Default error response
+                    content:
+                        application/json:
+                            schema:
+                                $ref: '#/components/schemas/Status'
     /api/identity-providers:
         get:
             tags:
@@ -1026,7 +1211,7 @@ paths:
                   description: |-
                     Required. The fields to update. Supported paths: content, visibility,
                      space, pinned, state, create_time, update_time, location, attachments,
-                     relations.
+                     relations, diary.
                   schema:
                     type: string
                     format: field-mask
@@ -3701,6 +3886,9 @@ components:
                         Required. The resource name of the invitation.
                          Format: spaces/{space}/invitations/{invitation}
             description: Request message for SpaceService.DeclineSpaceInvitation.
+        DisableDiaryRequest:
+            type: object
+            properties: {}
         FieldMapping:
             type: object
             properties:
@@ -3740,6 +3928,13 @@ components:
                         - $ref: '#/components/schemas/User'
                     description: The authenticated user.
             description: Response message for AuthService.GetCurrentUser.
+        GetDiaryStatusResponse:
+            type: object
+            properties:
+                enabled:
+                    type: boolean
+                unlocked:
+                    type: boolean
         GetUserWebhookSigningSecretResponse:
             type: object
             properties:
@@ -4402,6 +4597,38 @@ components:
                     type: string
                     description: A token to retrieve the next page. Empty when there are no more pages.
             description: Response message for AttachmentService.ListAttachments.
+        ListDiaryMemosResponse:
+            type: object
+            properties:
+                memos:
+                    type: array
+                    items:
+                        $ref: '#/components/schemas/Memo'
+                    description: The entries in descending creation-time order.
+                nextPageToken:
+                    type: string
+                dates:
+                    type: array
+                    items:
+                        type: string
+                    description: Dates with entries in the selected month, regardless of date and tag filters.
+                tags:
+                    type: array
+                    items:
+                        type: string
+                    description: Tags available in the selected month, regardless of date and tag filters.
+                dateCounts:
+                    type: object
+                    additionalProperties:
+                        type: integer
+                        format: int32
+                    description: Entry counts per local date in the selected month, regardless of timeline filters.
+                tagCounts:
+                    type: object
+                    additionalProperties:
+                        type: integer
+                        format: int32
+                    description: Entry counts per tag in the selected month, regardless of timeline filters.
         ListIdentityProvidersResponse:
             type: object
             properties:
@@ -4615,6 +4842,9 @@ components:
                     description: Optional. The longitude of the location.
                     format: double
             description: Location is a geographic location attached to a memo.
+        LockDiaryRequest:
+            type: object
+            properties: {}
         MediaCaptureTime:
             type: object
             properties:
@@ -4781,6 +5011,9 @@ components:
                         Output only. The number of comments directly on this memo that the caller
                          can read.
                     format: int32
+                diary:
+                    type: boolean
+                    description: Optional. Whether the memo belongs to the creator's private diary.
             description: Memo is a Markdown note written by a user.
         MemoRelation:
             required:
@@ -5147,6 +5380,26 @@ components:
                         $ref: '#/components/schemas/MemoView'
                     description: The memo views in their new order.
             description: Response message for UserService.ReorderMemoViews.
+        ResetDiaryPasswordRequest:
+            required:
+                - password
+                - accountPassword
+            type: object
+            properties:
+                password:
+                    type: string
+                accountPassword:
+                    type: string
+        SetDiaryPasswordRequest:
+            required:
+                - password
+            type: object
+            properties:
+                password:
+                    type: string
+                currentPassword:
+                    type: string
+                    description: Required when the user already has a diary password.
         SetMemoAttachmentsRequest:
             required:
                 - name
@@ -6082,6 +6335,13 @@ components:
                     description: Output only. The last update timestamp. Currently never set.
                     format: date-time
             description: UserWebhook is a webhook owned by a user.
+        VerifyDiaryPasswordRequest:
+            required:
+                - password
+            type: object
+            properties:
+                password:
+                    type: string
         VideoMetadata:
             type: object
             properties:
@@ -6097,6 +6357,8 @@ tags:
       description: AttachmentService manages files attached to memos.
     - name: AuthService
       description: 'AuthService manages sign-in sessions: it issues, refreshes, and revokes the tokens that authenticate API calls.'
+    - name: DiaryService
+      description: DiaryService manages the authenticated user's private diary and its unlock session.
     - name: IdentityProviderService
       description: IdentityProviderService manages the external identity providers users can sign in with.
     - name: InstanceService

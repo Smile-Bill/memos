@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Prijava nije dostupna",
     "signups-closed-description": "Novi računi su onemogućeni na ovoj instanci. Obratite se administratoru ako vam je potreban pristup."
   },
+  "diary": {
+    "account-password": "Lozinka računa",
+    "current-password": "Trenutačna lozinka dnevnika",
+    "current-password-if-set": "Trenutačna lozinka dnevnika (ako je postavljena)",
+    "disable": "Isključi dnevnik",
+    "empty": "Ovdje nema zapisa u dnevniku.",
+    "enable": "Uključi dnevnik",
+    "incorrect-password": "Pogrešna lozinka.",
+    "lock": "Zaključaj dnevnik",
+    "password": "Lozinka dnevnika",
+    "password-length": "Upotrijebi lozinku od 1 do 72 bajta.",
+    "reset": "Ponovno postavi lozinku dnevnika",
+    "unlock": "Otključaj dnevnik"
+  },
   "common": {
     "about": "O aplikaciji",
     "add": "Dodaj",
@@ -504,6 +518,9 @@
     "back-to-top": "Na vrh"
   },
   "setting": {
+    "diary": {
+      "label": "Dnevnik"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token pristupa kopiran u međuspremnik",
       "access-token-deleted": "Token pristupa `{{description}}` obrisan",

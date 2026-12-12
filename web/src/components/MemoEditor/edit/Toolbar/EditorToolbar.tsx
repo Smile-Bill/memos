@@ -1,5 +1,5 @@
-import { Button, Tooltip } from "@usememos/ui";
-import { CircleAlertIcon } from "lucide-react";
+import { Button, Toggle, Tooltip } from "@usememos/ui";
+import { BookLockIcon, CircleAlertIcon } from "lucide-react";
 import { type FC, useId } from "react";
 import { type Location, Visibility } from "@/types/proto/api/memo_service_pb";
 import { useTranslate } from "@/utils/i18n";
@@ -17,6 +17,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   parentMemoName,
   space,
   canChooseSpace,
+  canMarkDiary,
   defaultVisibility,
   onAudioRecorderClick,
   viewToggles,
@@ -37,6 +38,7 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
   const isUploading = useEditorSelector((s) => s.ui.isLoading.uploading);
   const location = useEditorSelector((s) => s.metadata.location);
   const visibility = useEditorSelector((s) => s.metadata.visibility);
+  const isDiary = useEditorSelector((s) => Boolean(s.metadata.diary));
   const blockedMessage =
     valid || isSaving
       ? undefined
@@ -118,13 +120,35 @@ export const EditorToolbar: FC<EditorToolbarProps> = ({
           onInsertImages={onInsertImages}
           onDrawingClick={onDrawingClick}
         />
-        <AudienceMenu
-          value={visibility}
-          space={space}
-          onChange={handleVisibilityChange}
-          onSpaceChange={canChooseSpace ? handleSpaceChange : undefined}
-          disabled={isSaving}
-        />
+        {!isDiary && (
+          <AudienceMenu
+            value={visibility}
+            space={space}
+            onChange={handleVisibilityChange}
+            onSpaceChange={canChooseSpace ? handleSpaceChange : undefined}
+            disabled={isSaving}
+          />
+        )}
+        {(canMarkDiary || isDiary) && (
+          <Tooltip.Root>
+            <Tooltip.Trigger
+              render={
+                <Toggle
+                  icon={<BookLockIcon />}
+                  size="sm"
+                  pressed={isDiary}
+                  disabled={isSaving || !canMarkDiary}
+                  aria-label={t("setting.diary.label")}
+                  onPressedChange={(diary) => {
+                    dispatch(actions.setMetadata({ diary, ...(diary ? { visibility: Visibility.PRIVATE } : {}) }));
+                    dispatch({ type: "SET_TAG_SUGGESTIONS", payload: undefined });
+                  }}
+                />
+              }
+            />
+            <Tooltip.Popup>{t("setting.diary.label")}</Tooltip.Popup>
+          </Tooltip.Root>
+        )}
       </div>
 
       <div className="flex shrink-0 flex-row items-center justify-end gap-1">

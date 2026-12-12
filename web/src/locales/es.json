@@ -42,6 +42,20 @@
     "signin-unavailable-title": "El inicio de sesión no está disponible",
     "signups-closed-description": "Las nuevas cuentas están deshabilitadas en esta instancia. Póngase en contacto con su administrador si necesita acceso."
   },
+  "diary": {
+    "account-password": "Contraseña de la cuenta",
+    "current-password": "Contraseña actual del diario",
+    "current-password-if-set": "Contraseña actual del diario (si se ha configurado)",
+    "disable": "Desactivar diario",
+    "empty": "Aquí no hay entradas del diario.",
+    "enable": "Activar diario",
+    "incorrect-password": "Contraseña incorrecta.",
+    "lock": "Bloquear diario",
+    "password": "Contraseña del diario",
+    "password-length": "Usa una contraseña de 1 a 72 bytes.",
+    "reset": "Restablecer la contraseña del diario",
+    "unlock": "Desbloquear diario"
+  },
   "common": {
     "about": "Acerca de",
     "add": "Agregar",
@@ -504,6 +518,9 @@
     "back-to-top": "Volver al principio"
   },
   "setting": {
+    "diary": {
+      "label": "Diario"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token de acceso copiado al portapapeles",
       "access-token-deleted": "Token de acceso `{{description}}` eliminado",

@@ -7,6 +7,7 @@ apply the same way.
 | Package | Owns |
 | --- | --- |
 | `access/` | who may read a memo, given viewer, space membership, and share links |
+| `diary/` | diary passwords, unlock sessions, and timeline filters |
 | `notification/` | building and dispatching inbox and email notifications |
 | `memopayload/` | rebuilding a memo's derived payload from its markdown |
 | `memoexport/` | the Memos Export Format container and records used for export and import |

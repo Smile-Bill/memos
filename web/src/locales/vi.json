@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Đăng nhập không khả dụng",
     "signups-closed-description": "Tài khoản mới bị vô hiệu hóa trên phiên bản này. Liên hệ với quản trị viên của bạn nếu bạn cần quyền truy cập."
   },
+  "diary": {
+    "account-password": "Mật khẩu tài khoản",
+    "current-password": "Mật khẩu nhật ký hiện tại",
+    "current-password-if-set": "Mật khẩu nhật ký hiện tại (nếu đã đặt)",
+    "disable": "Tắt nhật ký",
+    "empty": "Không có mục nhật ký ở đây.",
+    "enable": "Bật nhật ký",
+    "incorrect-password": "Mật khẩu không đúng.",
+    "lock": "Khóa nhật ký",
+    "password": "Mật khẩu nhật ký",
+    "password-length": "Dùng mật khẩu dài từ 1 đến 72 byte.",
+    "reset": "Đặt lại mật khẩu nhật ký",
+    "unlock": "Mở khóa nhật ký"
+  },
   "common": {
     "about": "Giới thiệu",
     "add": "Thêm",
@@ -498,6 +512,9 @@
     "back-to-top": "Lên đầu trang"
   },
   "setting": {
+    "diary": {
+      "label": "Nhật ký"
+    },
     "member": {
       "admin": "Quản trị viên",
       "archive-member": "Lưu trữ thành viên",

@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type SetLocalStorageValue<T> = T | ((currentValue: T) => T);
 
-const readLocalStorageValue = <T>(key: string, defaultValue: T): T => {
-  if (typeof window === "undefined") {
+const readLocalStorageValue = <T>(key: string | undefined, defaultValue: T): T => {
+  if (key === undefined || typeof window === "undefined") {
     return defaultValue;
   }
 
@@ -15,7 +15,8 @@ const readLocalStorageValue = <T>(key: string, defaultValue: T): T => {
   }
 };
 
-export const useLocalStorage = <T>(key: string, defaultValue: T): [T, (value: SetLocalStorageValue<T>) => void] => {
+/** An undefined key keeps the value in React state only. */
+export const useLocalStorage = <T>(key: string | undefined, defaultValue: T): [T, (value: SetLocalStorageValue<T>) => void] => {
   const defaultValueRef = useRef(defaultValue);
   defaultValueRef.current = defaultValue;
 
@@ -30,7 +31,7 @@ export const useLocalStorage = <T>(key: string, defaultValue: T): [T, (value: Se
       setStoredValue((currentValue) => {
         const nextValue = typeof value === "function" ? (value as (currentValue: T) => T)(currentValue) : value;
 
-        if (typeof window !== "undefined") {
+        if (key !== undefined && typeof window !== "undefined") {
           try {
             window.localStorage.setItem(key, JSON.stringify(nextValue));
           } catch {

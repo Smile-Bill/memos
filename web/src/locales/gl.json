@@ -42,6 +42,20 @@
     "signin-unavailable-title": "O inicio de sesión non está dispoñible",
     "signups-closed-description": "As novas contas están desactivadas nesta instancia. Ponte en contacto co teu administrador se necesitas acceso."
   },
+  "diary": {
+    "account-password": "Contrasinal da conta",
+    "current-password": "Contrasinal actual do diario",
+    "current-password-if-set": "Contrasinal actual do diario (se está configurado)",
+    "disable": "Desactivar o diario",
+    "empty": "Aquí non hai entradas do diario.",
+    "enable": "Activar o diario",
+    "incorrect-password": "Contrasinal incorrecto.",
+    "lock": "Bloquear o diario",
+    "password": "Contrasinal do diario",
+    "password-length": "Usa un contrasinal de 1 a 72 bytes.",
+    "reset": "Restablecer o contrasinal do diario",
+    "unlock": "Desbloquear o diario"
+  },
   "common": {
     "about": "Sobre",
     "add": "Engadir",
@@ -503,6 +517,9 @@
     "back-to-top": "Volver arriba"
   },
   "setting": {
+    "diary": {
+      "label": "Diario"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token de acceso copiado ao portapapeis",
       "access-token-deleted": "Eliminouse o token de acceso `{{description}}`",

@@ -80,6 +80,20 @@
       "title": "Ikke-linkede uploads"
     }
   },
+  "diary": {
+    "account-password": "Kontoens adgangskode",
+    "current-password": "Nuværende adgangskode til dagbogen",
+    "current-password-if-set": "Nuværende adgangskode til dagbogen (hvis angivet)",
+    "disable": "Deaktivér dagbog",
+    "empty": "Ingen dagbogsnotater her.",
+    "enable": "Aktivér dagbog",
+    "incorrect-password": "Forkert adgangskode.",
+    "lock": "Lås dagbogen",
+    "password": "Dagbogens adgangskode",
+    "password-length": "Brug en adgangskode på 1 til 72 byte.",
+    "reset": "Nulstil dagbogens adgangskode",
+    "unlock": "Lås dagbogen op"
+  },
   "common": {
     "about": "Om",
     "add": "Tilføje",
@@ -541,6 +555,9 @@
     "back-to-top": "Tilbage til toppen"
   },
   "setting": {
+    "diary": {
+      "label": "Dagbog"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Adgangstoken kopieret til udklipsholder",
       "access-token-deleted": "Adgangstoken `{{description}}` slettet",

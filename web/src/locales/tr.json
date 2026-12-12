@@ -74,6 +74,20 @@
     "previous-year": "Önceki yıl",
     "select-month": "Ay seç"
   },
+  "diary": {
+    "account-password": "Hesap parolası",
+    "current-password": "Mevcut günlük parolası",
+    "current-password-if-set": "Mevcut günlük parolası (ayarlanmışsa)",
+    "disable": "Günlüğü devre dışı bırak",
+    "empty": "Burada günlük kaydı yok.",
+    "enable": "Günlüğü etkinleştir",
+    "incorrect-password": "Hatalı parola.",
+    "lock": "Günlüğü kilitle",
+    "password": "Günlük parolası",
+    "password-length": "1 ila 72 bayt uzunluğunda bir parola kullanın.",
+    "reset": "Günlük parolasını sıfırla",
+    "unlock": "Günlüğün kilidini aç"
+  },
   "common": {
     "about": "Hakkında",
     "actions": "İşlemler",
@@ -549,6 +563,9 @@
     "text": "Metin"
   },
   "setting": {
+    "diary": {
+      "label": "Günlük"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Erişim belirteci panoya kopyalandı",
       "access-token-deleted": "`{{description}}` erişim belirteci silindi",

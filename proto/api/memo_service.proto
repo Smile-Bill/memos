@@ -269,6 +269,9 @@ message Memo {
   // can read.
   int32 comment_count = 18 [(google.api.field_behavior) = OUTPUT_ONLY];
 
+  // Optional. Whether the memo belongs to the creator's private diary.
+  optional bool diary = 19 [(google.api.field_behavior) = OPTIONAL];
+
   // Property holds properties computed from the memo content.
   message Property {
     // The text of the H1 heading when it is the first block of the content.
@@ -383,7 +386,7 @@ message UpdateMemoRequest {
 
   // Required. The fields to update. Supported paths: content, visibility,
   // space, pinned, state, create_time, update_time, location, attachments,
-  // relations.
+  // relations, diary.
   google.protobuf.FieldMask update_mask = 2 [(google.api.field_behavior) = REQUIRED];
 }
 

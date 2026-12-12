@@ -32,7 +32,7 @@ const sameDraft = (left: EditorDraft, right: EditorDraft): boolean =>
  */
 export const useAutoSave = (key: string, enabled = true) => {
   const store = useEditorStore();
-  const latestDraftRef = useRef<EditorDraft>(draftFromState(store.getState()));
+  const latestDraftRef = useRef<EditorDraft | undefined>(undefined);
   const discardedDraftRef = useRef<EditorDraft | undefined>(undefined);
 
   useEffect(() => {
@@ -46,25 +46,29 @@ export const useAutoSave = (key: string, enabled = true) => {
       cacheService.save(key, draft);
     };
 
-    // Persist the current draft on mount/enable, then on every relevant change.
-    persist(draftFromState(store.getState()));
-    return store.subscribe(() => {
-      const draft = draftFromState(store.getState());
-      if (!sameDraft(draft, latestDraftRef.current)) {
-        persist(draft);
+    const syncDraft = () => {
+      const state = store.getState();
+      if (state.metadata.diary) {
+        if (latestDraftRef.current) cacheService.clear(key);
+        latestDraftRef.current = undefined;
+        return;
       }
-    });
+      const draft = draftFromState(state);
+      if (!latestDraftRef.current || !sameDraft(draft, latestDraftRef.current)) persist(draft);
+    };
+    syncDraft();
+    return store.subscribe(syncDraft);
   }, [store, key, enabled]);
 
   useEffect(() => {
     if (!enabled) return;
 
     const flushDraft = () => {
-      if (discardedDraftRef.current && sameDraft(discardedDraftRef.current, latestDraftRef.current)) {
+      const draft = latestDraftRef.current;
+      if (!draft || store.getState().metadata.diary || (discardedDraftRef.current && sameDraft(discardedDraftRef.current, draft))) {
         return;
       }
-
-      cacheService.saveNow(key, latestDraftRef.current);
+      cacheService.saveNow(key, draft);
     };
     const handleVisibilityChange = () => {
       if (document.visibilityState === "hidden") {

@@ -42,6 +42,20 @@
     "signin-unavailable-title": "로그인할 수 없습니다.",
     "signups-closed-description": "이 인스턴스에서 새 계정이 비활성화되어 있습니다. 액세스가 필요한 경우 관리자에게 문의하십시오."
   },
+  "diary": {
+    "account-password": "계정 비밀번호",
+    "current-password": "현재 일기 비밀번호",
+    "current-password-if-set": "현재 일기 비밀번호(설정한 경우)",
+    "disable": "일기 사용 중지",
+    "empty": "여기에 일기 항목이 없습니다.",
+    "enable": "일기 사용 설정",
+    "incorrect-password": "비밀번호가 올바르지 않습니다.",
+    "lock": "일기 잠그기",
+    "password": "일기 비밀번호",
+    "password-length": "1~72바이트의 비밀번호를 사용하세요.",
+    "reset": "일기 비밀번호 재설정",
+    "unlock": "일기 잠금 해제"
+  },
   "common": {
     "about": "정보",
     "add": "추가",
@@ -498,6 +512,9 @@
     "back-to-top": "맨 위로 돌아가기"
   },
   "setting": {
+    "diary": {
+      "label": "일기"
+    },
     "member": {
       "admin": "관리자",
       "archive-member": "멤버 보관처리",

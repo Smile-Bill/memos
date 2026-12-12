@@ -5,6 +5,7 @@ import { getAccessToken, hasStoredToken, isTokenExpired, REQUEST_TOKEN_EXPIRY_BU
 import { AIService } from "./types/proto/api/ai_service_pb";
 import { AttachmentService } from "./types/proto/api/attachment_service_pb";
 import { AuthService } from "./types/proto/api/auth_service_pb";
+import { DiaryService } from "./types/proto/api/diary_service_pb";
 import { IdentityProviderService } from "./types/proto/api/idp_service_pb";
 import { InstanceService } from "./types/proto/api/instance_service_pb";
 import { MemoService } from "./types/proto/api/memo_service_pb";
@@ -99,11 +100,15 @@ function setAuthorizationHeader(req: RequestWithHeader, token: string | null) {
   req.header.set("Authorization", `Bearer ${token}`);
 }
 
+export function isDiaryLockedError(error: unknown): boolean {
+  return error instanceof ConnectError && error.code === Code.Unauthenticated && error.rawMessage === "diary is locked";
+}
+
 function shouldHandleUnauthenticatedRetry(error: unknown, isRetryAttempt: boolean): boolean {
   if (!(error instanceof ConnectError)) {
     return false;
   }
-  if (error.code !== Code.Unauthenticated) {
+  if (error.code !== Code.Unauthenticated || isDiaryLockedError(error)) {
     return false;
   }
   if (isRetryAttempt) {
@@ -194,6 +199,7 @@ export const authServiceClient = createClient(AuthService, transport);
 export const userServiceClient = createClient(UserService, transport);
 
 // Content service clients
+export const diaryServiceClient = createClient(DiaryService, transport);
 export const memoServiceClient = createClient(MemoService, transport);
 export const attachmentServiceClient = createClient(AttachmentService, transport);
 export const aiServiceClient = createClient(AIService, transport);

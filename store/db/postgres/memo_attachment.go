@@ -213,6 +213,9 @@ func applyMemoUpdate(ctx context.Context, executor memoUpdateExecer, update *sto
 	if v := update.Visibility; v != nil {
 		appendValue("visibility", *v)
 	}
+	if v := update.Diary; v != nil {
+		appendValue("diary", *v)
+	}
 	if v := update.Pinned; v != nil {
 		appendValue("pinned", *v)
 	}

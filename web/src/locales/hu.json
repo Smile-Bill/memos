@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Bejelentkezés nem érhető el",
     "signups-closed-description": "Az új fiókok le vannak tiltva ezen a példányon. Hozzáférés esetén forduljon a rendszergazdához."
   },
+  "diary": {
+    "account-password": "Fiók jelszava",
+    "current-password": "Jelenlegi naplójelszó",
+    "current-password-if-set": "Jelenlegi naplójelszó (ha be van állítva)",
+    "disable": "Napló kikapcsolása",
+    "empty": "Itt nincsenek naplóbejegyzések.",
+    "enable": "Napló bekapcsolása",
+    "incorrect-password": "Helytelen jelszó.",
+    "lock": "Napló zárolása",
+    "password": "Naplójelszó",
+    "password-length": "Használj 1–72 bájtos jelszót.",
+    "reset": "Naplójelszó visszaállítása",
+    "unlock": "Napló feloldása"
+  },
   "common": {
     "about": "Névjegy",
     "add": "Hozzáadás",
@@ -503,6 +517,9 @@
     "back-to-top": "Vissza az oldal tetejére"
   },
   "setting": {
+    "diary": {
+      "label": "Napló"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Hozzáférési token vágólapra másolva",
       "access-token-deleted": "Hozzáférési token `{{description}}` törölve",

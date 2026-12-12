@@ -1,1 +1,1 @@
-export { default } from "./StatisticsView";
+export { default, SidebarCalendar } from "./StatisticsView";

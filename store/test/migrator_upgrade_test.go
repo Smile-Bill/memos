@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
 	"github.com/usememos/memos/internal/profile"
@@ -85,11 +86,26 @@ func requireUpgradePreservesData(ctx context.Context, t *testing.T, previous *st
 	t.Helper()
 	user, err := createTestingHostUser(ctx, previous)
 	require.NoError(t, err)
-	memo, err := previous.CreateMemo(ctx, &store.Memo{
-		UID: "upgrade-sentinel", CreatorID: user.ID, Content: "#upgrade\n- [ ] preserved task", Visibility: store.Private, Pinned: true,
-	})
-	require.NoError(t, err)
-	memo, err = previous.GetMemo(ctx, &store.FindMemo{UID: &memo.UID})
+	// Seed the pre-upgrade layout without depending on columns added by a migration.
+	memo := &store.Memo{
+		ID: 900001, UID: "upgrade-sentinel", CreatorID: user.ID,
+		CreatedTs: 1_700_000_000, UpdatedTs: 1_700_000_001, RowStatus: store.Normal,
+		Content: "#upgrade\n- [ ] preserved task", Visibility: store.Private, Pinned: true,
+		Payload: &storepb.MemoPayload{},
+	}
+	require.NoError(t, protojson.Unmarshal([]byte("{}"), memo.Payload))
+	insertMemo := "INSERT INTO memo (id, uid, creator_id, created_ts, updated_ts, content, visibility, pinned, payload) "
+	switch candidateProfile.Driver {
+	case "mysql":
+		insertMemo += "VALUES (?, ?, ?, FROM_UNIXTIME(?), FROM_UNIXTIME(?), ?, ?, ?, '{}')"
+	case "postgres":
+		insertMemo += "VALUES ($1, $2, $3, $4, $5, $6, $7, $8, '{}')"
+	default:
+		insertMemo += "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '{}')"
+	}
+	_, err = previous.GetDriver().GetDB().ExecContext(ctx, insertMemo,
+		memo.ID, memo.UID, memo.CreatorID, memo.CreatedTs, memo.UpdatedTs, memo.Content, memo.Visibility, memo.Pinned,
+	)
 	require.NoError(t, err)
 	view, err := previous.UpsertUserSetting(ctx, &storepb.UserSetting{
 		UserId: user.ID, Key: storepb.UserSetting_MEMO_VIEWS,

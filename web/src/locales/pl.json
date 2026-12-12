@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Logowanie jest niedostępne",
     "signups-closed-description": "Nowe konta są wyłączone w tej instancji. Skontaktuj się z administratorem, jeśli potrzebujesz dostępu."
   },
+  "diary": {
+    "account-password": "Hasło konta",
+    "current-password": "Obecne hasło dziennika",
+    "current-password-if-set": "Obecne hasło dziennika (jeśli ustawiono)",
+    "disable": "Wyłącz dziennik",
+    "empty": "Tu nie ma wpisów w dzienniku.",
+    "enable": "Włącz dziennik",
+    "incorrect-password": "Nieprawidłowe hasło.",
+    "lock": "Zablokuj dziennik",
+    "password": "Hasło dziennika",
+    "password-length": "Użyj hasła o długości od 1 do 72 bajtów.",
+    "reset": "Zresetuj hasło dziennika",
+    "unlock": "Odblokuj dziennik"
+  },
   "common": {
     "about": "O nas",
     "add": "Dodaj",
@@ -505,6 +519,9 @@
     "back-to-top": "Powrót na górę"
   },
   "setting": {
+    "diary": {
+      "label": "Dziennik"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token dostępu skopiowany do schowka",
       "access-token-deleted": "Token dostępu `{{description}}` został usunięty",

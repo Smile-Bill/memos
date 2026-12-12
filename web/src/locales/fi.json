@@ -80,6 +80,20 @@
       "title": "Linkittämättömät lataukset"
     }
   },
+  "diary": {
+    "account-password": "Tilin salasana",
+    "current-password": "Päiväkirjan nykyinen salasana",
+    "current-password-if-set": "Päiväkirjan nykyinen salasana (jos asetettu)",
+    "disable": "Poista päiväkirja käytöstä",
+    "empty": "Täällä ei ole päiväkirjamerkintöjä.",
+    "enable": "Ota päiväkirja käyttöön",
+    "incorrect-password": "Väärä salasana.",
+    "lock": "Lukitse päiväkirja",
+    "password": "Päiväkirjan salasana",
+    "password-length": "Käytä 1–72 tavun salasanaa.",
+    "reset": "Nollaa päiväkirjan salasana",
+    "unlock": "Avaa päiväkirjan lukitus"
+  },
   "common": {
     "about": "Noin",
     "add": "Lisätä",
@@ -541,6 +555,9 @@
     "back-to-top": "Takaisin alkuun"
   },
   "setting": {
+    "diary": {
+      "label": "Päiväkirja"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Käyttöoikeustunnus kopioitiin leikepöydälle",
       "access-token-deleted": "Käyttöoikeustunnus `{{description}}` poistettu",

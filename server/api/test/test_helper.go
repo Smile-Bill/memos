@@ -6,7 +6,6 @@ import (
 	"testing"
 
 	"github.com/usememos/memos/internal/profile"
-	"github.com/usememos/memos/markdown"
 	storepb "github.com/usememos/memos/proto/gen/store"
 	"github.com/usememos/memos/server/api"
 	"github.com/usememos/memos/server/auth"
@@ -51,17 +50,7 @@ func NewTestService(t *testing.T) *TestService {
 
 	// Create APIService with nil grpcServer since we're testing direct calls
 	secret := "test-secret"
-	markdownService := markdown.NewService(
-		markdown.WithTagExtension(),
-		markdown.WithMentionExtension(),
-	)
-	service := &api.APIService{
-		Secret:          secret,
-		Profile:         testProfile,
-		Store:           testStore,
-		MarkdownService: markdownService,
-		SSEHub:          api.NewSSEHub(),
-	}
+	service := api.NewAPIService(secret, testProfile, testStore)
 
 	return &TestService{
 		Service: service,

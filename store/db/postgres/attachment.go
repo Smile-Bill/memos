@@ -113,7 +113,7 @@ func (d *DB) ListAttachments(ctx context.Context, find *store.FindAttachment) ([
 			args = append(args, *access.UserID)
 			scopeClauses = append(scopeClauses, `(attachment.memo_id IS NULL AND EXISTS (SELECT 1 FROM "user" AS attachment_user WHERE attachment_user.id = `+activeHolder+` AND attachment_user.row_status = 'NORMAL') AND attachment.creator_id = `+creatorHolder+`)`)
 		}
-		scopeClauses = append(scopeClauses, "(attachment.memo_id IS NOT NULL AND "+postgresMemoAccessPredicate(access, "memo", "attachment_member", &args)+")")
+		scopeClauses = append(scopeClauses, "(attachment.memo_id IS NOT NULL AND "+store.ExcludeDiary.Condition("memo")+" AND "+postgresMemoAccessPredicate(access, "memo", "attachment_member", &args)+")")
 		if len(scopeClauses) == 0 {
 			where = append(where, "1 = 0")
 		} else {

@@ -4,7 +4,7 @@ import useCurrentUser from "@/hooks/useCurrentUser";
 import { useMemoByName, useMemoRecord, useUpdateMemo } from "@/hooks/useMemoQueries";
 import type { MemoSuggestion } from "@/lib/memo-suggestions";
 import { cn } from "@/lib/utils";
-import type { Location, Memo } from "@/types/proto/api/memo_service_pb";
+import { type Location, type Memo, Visibility } from "@/types/proto/api/memo_service_pb";
 import { lazyWithReload } from "@/utils/lazy";
 import { convertVisibilityFromString } from "@/utils/memo";
 import { canManageMemo } from "@/utils/user";
@@ -59,6 +59,8 @@ export interface MemoDraftSeed {
    * `map:<key>`. Each scope keeps its own draft, per Space.
    */
   scope?: string;
+  /** Starts a new private diary entry. */
+  diary?: boolean;
   /** Fixes the new memo's Space; the Space chooser is then off, and the memo starts shared with the Space's members. */
   space?: string;
   /** Seeds the location once; a restored draft wins. */
@@ -188,6 +190,7 @@ const MemoEditorDraft = ({ draft, ...editing }: MemoEditorDraftProps) => {
           key={draftKeyFor(identity)}
           identity={identity}
           defaultSpace={draft.space}
+          defaultDiary={draft.diary}
           defaultLocation={draft.location}
           defaultCreateTime={draft.createTime}
           {...editing}
@@ -210,6 +213,7 @@ interface EditingSessionProps extends MemoEditingProps {
   /** The parent of a new comment, when a query holds it. */
   parentMemo?: Pick<Memo, "visibility" | "space">;
   defaultSpace?: string;
+  defaultDiary?: boolean;
   defaultLocation?: Location;
   defaultCreateTime?: Date;
 }
@@ -221,6 +225,7 @@ const EditingSession = ({
   parentMemoName,
   parentMemo,
   defaultSpace,
+  defaultDiary,
   defaultLocation,
   defaultCreateTime,
   ...editing
@@ -229,11 +234,13 @@ const EditingSession = ({
   const { userGeneralSetting } = useAuth();
   const username = currentUser?.name ?? "";
   const draftKey = cacheService.key(username, draftKeyFor(identity));
-  const defaultVisibility = defaultVisibilityFor({
-    userDefault: userGeneralSetting?.memoVisibility ? convertVisibilityFromString(userGeneralSetting.memoVisibility) : undefined,
-    space: defaultSpace,
-    parent: parentMemo,
-  });
+  const defaultVisibility = defaultDiary
+    ? Visibility.PRIVATE
+    : defaultVisibilityFor({
+        userDefault: userGeneralSetting?.memoVisibility ? convertVisibilityFromString(userGeneralSetting.memoVisibility) : undefined,
+        space: defaultSpace,
+        parent: parentMemo,
+      });
   const [initialState] = useState(() => {
     migrateLegacyDraft(username, identity);
     return initialEditorState({
@@ -242,6 +249,7 @@ const EditingSession = ({
       // A hosted editor starts in focus mode and stays there.
       initialFocusMode: Boolean(editing.onFocusModeExit),
       defaultVisibility,
+      defaultDiary,
       defaultCreateTime,
       defaultLocation,
       canChooseSpace: canChooseSpaceFor({ memo, currentUser, parentMemoName, defaultSpace }),
@@ -256,6 +264,7 @@ const EditingSession = ({
         parentSpace={parentMemo?.space}
         defaultSpace={defaultSpace}
         defaultVisibility={defaultVisibility}
+        defaultDiary={defaultDiary}
         defaultCreateTime={defaultCreateTime}
         draftKey={draftKey}
         {...editing}

@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Přihlášení není k dispozici",
     "signups-closed-description": "Nové účty jsou v této instanci zakázány. Pokud potřebujete přístup, obraťte se na administrátora."
   },
+  "diary": {
+    "account-password": "Heslo účtu",
+    "current-password": "Současné heslo deníku",
+    "current-password-if-set": "Současné heslo deníku (je-li nastaveno)",
+    "disable": "Vypnout deník",
+    "empty": "Nejsou tu žádné záznamy v deníku.",
+    "enable": "Zapnout deník",
+    "incorrect-password": "Nesprávné heslo.",
+    "lock": "Zamknout deník",
+    "password": "Heslo deníku",
+    "password-length": "Použijte heslo o délce 1 až 72 bajtů.",
+    "reset": "Obnovit heslo deníku",
+    "unlock": "Odemknout deník"
+  },
   "common": {
     "about": "O aplikaci",
     "add": "Přidat",
@@ -505,6 +519,9 @@
     "back-to-top": "Zpět na začátek"
   },
   "setting": {
+    "diary": {
+      "label": "Deník"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Přístupový token zkopírován do schránky",
       "access-token-deleted": "Přístupový token `{{description}}` odstraněn",

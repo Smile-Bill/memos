@@ -95,7 +95,7 @@ func (r *Runner) RunOnce(ctx context.Context) error {
 			return err
 		}
 		end := min(start+batchSize, len(ids))
-		memos, err := r.Store.ListMemos(ctx, &store.FindMemo{IDList: ids[start:end]})
+		memos, err := r.Store.ListMemos(ctx, &store.FindMemo{IDList: ids[start:end], DiaryScope: store.IncludeDiary})
 		if err != nil {
 			return errors.Wrap(err, "failed to list memos")
 		}

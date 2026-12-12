@@ -14,6 +14,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	"github.com/usememos/memos/core/diary"
 	"github.com/usememos/memos/internal/clientip"
 	"github.com/usememos/memos/internal/random"
 	apipb "github.com/usememos/memos/proto/gen/api"
@@ -93,7 +94,12 @@ func (s *APIService) SignOut(ctx context.Context, _ *apipb.SignOutRequest) (*emp
 	if err := s.clearAuthCookies(ctx); err != nil {
 		return nil, status.Errorf(codes.Internal, "failed to clear auth cookies, error: %v", err)
 	}
-	return &emptypb.Empty{}, nil
+	if token := readDiaryCookie(ctx); token != "" && auth.GetUserID(ctx) != 0 {
+		if err := s.diaryService.Lock(ctx, auth.GetUserID(ctx), token, time.Now()); err != nil {
+			slog.Warn("failed to revoke diary session", "error", err)
+		}
+	}
+	return &emptypb.Empty{}, setDiaryCookie(ctx, diary.Session{})
 }
 
 // RefreshToken exchanges a valid refresh token for a new access token.

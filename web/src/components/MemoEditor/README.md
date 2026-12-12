@@ -106,6 +106,9 @@ The session's code is a chunk of its own, loaded when a memo is first edited or 
 
 A new draft starts with the audience of where it is written (`defaultVisibilityFor` in `edit/initialState.ts`), and returns to it after each save: a memo composed into a Space is for the Space's members, a comment takes its parent's audience, and anything else takes the author's default. Choosing a Space in a new memo's menu moves an untouched audience to the Space's members, and leaving the Space moves it back. A comment that takes the Space audience is saved in its parent's Space; the parent is read from whatever query holds it, so a comment whose parent is not loaded starts from the author's default. A restored draft keeps its own audience. An edit that changes the Space sends `space` and `visibility` together so the server validates the move as one transition.
 
+A diary draft starts from `{ scope: "diary", diary: true }`. Marking a draft as Diary sets its audience to Private and clears its local
+draft cache. Diary drafts stay in memory, and the editor hides AI suggestions and transcription while the Diary control is on.
+
 ## Directory structure
 
 ```

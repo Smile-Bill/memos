@@ -80,6 +80,20 @@
       "title": "Atsieti įkėlimai"
     }
   },
+  "diary": {
+    "account-password": "Paskyros slaptažodis",
+    "current-password": "Dabartinis dienoraščio slaptažodis",
+    "current-password-if-set": "Dabartinis dienoraščio slaptažodis (jei nustatytas)",
+    "disable": "Išjungti dienoraštį",
+    "empty": "Čia nėra dienoraščio įrašų.",
+    "enable": "Įjungti dienoraštį",
+    "incorrect-password": "Neteisingas slaptažodis.",
+    "lock": "Užrakinti dienoraštį",
+    "password": "Dienoraščio slaptažodis",
+    "password-length": "Naudokite 1–72 baitų slaptažodį.",
+    "reset": "Atkurti dienoraščio slaptažodį",
+    "unlock": "Atrakinti dienoraštį"
+  },
   "common": {
     "about": "Apie",
     "add": "Pridėti",
@@ -543,6 +557,9 @@
     "back-to-top": "Atgal į viršų"
   },
   "setting": {
+    "diary": {
+      "label": "Dienoraštis"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Prieigos prieigos raktas nukopijuotas į mainų sritį",
       "access-token-deleted": "Prieigos prieigos raktas `{{description}}` ištrintas",

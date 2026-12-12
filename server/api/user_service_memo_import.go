@@ -68,7 +68,7 @@ func (s *APIService) PlanMemoImport(ctx context.Context, user *store.User, archi
 	return plan, nil
 }
 
-// findMemosByUID loads the instance memos whose UIDs appear in the archive.
+// findMemosByUID finds all occupied archive UIDs, including diary entries.
 func (s *APIService) findMemosByUID(ctx context.Context, archive *memoexport.File, excludeContent bool) (map[string]*store.Memo, error) {
 	uids := make([]string, 0, len(archive.Memos))
 	for _, record := range archive.Memos {
@@ -76,7 +76,7 @@ func (s *APIService) findMemosByUID(ctx context.Context, archive *memoexport.Fil
 	}
 	found := make(map[string]*store.Memo, len(uids))
 	for chunk := range slices.Chunk(uids, archiveQueryChunk) {
-		memos, err := s.Store.ListMemos(ctx, &store.FindMemo{UIDList: chunk, ExcludeContent: excludeContent})
+		memos, err := s.Store.ListMemos(ctx, &store.FindMemo{UIDList: chunk, ExcludeContent: excludeContent, DiaryScope: store.IncludeDiary})
 		if err != nil {
 			return nil, errors.Wrap(err, "failed to look up memos")
 		}
@@ -200,10 +200,17 @@ func (i *memoImporter) importMemo(record *memoexport.Memo) error {
 		if existing.CreatorID == i.user.ID {
 			switch i.policy {
 			case apipb.ImportMemosRequest_SKIP:
-				i.resolved[record.UID] = existing
+				if !existing.Diary {
+					i.resolved[record.UID] = existing
+				}
 				i.report.Skipped++
 				return nil
 			case apipb.ImportMemosRequest_REPLACE:
+				if existing.Diary {
+					i.warn(record.UID, "kept the existing memo because it is protected from archive replacement")
+					i.report.Skipped++
+					return nil
+				}
 				return i.replaceMemo(record, existing, content)
 			}
 		}

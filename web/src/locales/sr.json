@@ -80,6 +80,20 @@
       "title": "Отпремања без везе"
     }
   },
+  "diary": {
+    "account-password": "Лозинка налога",
+    "current-password": "Тренутна лозинка дневника",
+    "current-password-if-set": "Тренутна лозинка дневника (ако је постављена)",
+    "disable": "Искључи дневник",
+    "empty": "Овде нема записа у дневнику.",
+    "enable": "Укључи дневник",
+    "incorrect-password": "Погрешна лозинка.",
+    "lock": "Закључај дневник",
+    "password": "Лозинка дневника",
+    "password-length": "Користите лозинку од 1 до 72 бајта.",
+    "reset": "Ресетуј лозинку дневника",
+    "unlock": "Откључај дневник"
+  },
   "common": {
     "about": "Абоут",
     "add": "Додај",
@@ -542,6 +556,9 @@
     "back-to-top": "Назад на врх"
   },
   "setting": {
+    "diary": {
+      "label": "Дневник"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Приступни токен је копиран у међуспремник",
       "access-token-deleted": "Приступни токен `{{description}}` је избрисан",

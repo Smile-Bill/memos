@@ -17,6 +17,7 @@ const About = lazyWithReload(() => import("@/pages/About"));
 const Archived = lazyWithReload(() => import("@/pages/Archived"));
 const AuthCallback = lazyWithReload(() => import("@/pages/AuthCallback"));
 const MemoMap = lazyWithReload(() => import("@/pages/Map"));
+const Diary = lazyWithReload(() => import("@/pages/Diary"));
 const Calendar = lazyWithReload(() => import("@/pages/Calendar"));
 const Home = lazyWithReload(() => import("@/pages/Home"));
 // A signed-in user's Home composes at once, so the page's code arrives together with the
@@ -111,6 +112,7 @@ export const routeConfig: RouteObject[] = [
                 element: <RequireAuthRoute />,
                 children: [
                   { path: Routes.ARCHIVED, element: <Archived /> },
+                  { path: Routes.DIARY, element: <Diary /> },
                   {
                     element: <RequireFullInitializationRoute />,
                     children: [{ path: Routes.VIEWS, element: <MemoViews /> }],

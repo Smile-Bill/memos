@@ -149,6 +149,30 @@ describe("useAutoSave (store-subscribed)", () => {
     });
   });
 
+  it("clears the previous draft and never saves diary text on edits or unmount", () => {
+    const key = cacheService.key("users/steven", "diary-draft");
+    const { unmount } = render(
+      <EditorProvider>
+        <Probe username="users/steven" cacheKey="diary-draft" enabled />
+      </EditorProvider>,
+    );
+    act(() => {
+      api.dispatch(api.actions.updateContent("moving this note"));
+    });
+    expect(saveSpy).toHaveBeenLastCalledWith(key, expect.objectContaining({ content: "moving this note" }));
+    saveSpy.mockClear();
+
+    act(() => {
+      api.dispatch(api.actions.setMetadata({ diary: true }));
+      api.dispatch(api.actions.updateContent("private entry"));
+    });
+    expect(clearSpy).toHaveBeenCalledWith(key);
+    expect(saveSpy).not.toHaveBeenCalled();
+    window.dispatchEvent(new Event("pagehide"));
+    unmount();
+    expect(saveNowSpy).not.toHaveBeenCalled();
+  });
+
   it("does not persist when disabled", () => {
     render(
       <EditorProvider>

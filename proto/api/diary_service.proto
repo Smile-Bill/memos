@@ -1,0 +1,132 @@
+syntax = "proto3";
+
+package memos.api;
+
+import "api/memo_service.proto";
+import "google/api/annotations.proto";
+import "google/api/field_behavior.proto";
+import "google/protobuf/empty.proto";
+
+option go_package = "gen/api";
+
+// DiaryService manages the authenticated user's private diary and its unlock session.
+service DiaryService {
+  // GetDiaryStatus reports whether the diary is enabled and unlocked.
+  rpc GetDiaryStatus(GetDiaryStatusRequest) returns (GetDiaryStatusResponse) {
+    option (google.api.http) = {get: "/api/diary/status"};
+  }
+
+  // VerifyDiaryPassword unlocks the diary and sets an HTTP-only cookie.
+  rpc VerifyDiaryPassword(VerifyDiaryPasswordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/diary:verify"
+      body: "*"
+    };
+  }
+
+  // LockDiary ends the user's diary unlock session.
+  rpc LockDiary(LockDiaryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/diary:lock"
+      body: "*"
+    };
+  }
+
+  // ListDiaryMemos lists the caller's diary entries and refreshes the unlock session.
+  rpc ListDiaryMemos(ListDiaryMemosRequest) returns (ListDiaryMemosResponse) {
+    option (google.api.http) = {get: "/api/diary/memos"};
+  }
+
+  // SetDiaryPassword enables the diary or changes its password.
+  rpc SetDiaryPassword(SetDiaryPasswordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/diary/password"
+      body: "*"
+    };
+  }
+
+  // ResetDiaryPassword replaces an existing diary password using the account password.
+  rpc ResetDiaryPassword(ResetDiaryPasswordRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/diary/password:reset"
+      body: "*"
+    };
+  }
+
+  // DisableDiary locks and disables the diary while retaining its entries.
+  rpc DisableDiary(DisableDiaryRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      post: "/api/diary:disable"
+      body: "*"
+    };
+  }
+}
+
+message GetDiaryStatusRequest {}
+
+message GetDiaryStatusResponse {
+  bool enabled = 1;
+  bool unlocked = 2;
+}
+
+message VerifyDiaryPasswordRequest {
+  string password = 1 [(google.api.field_behavior) = REQUIRED];
+}
+
+message LockDiaryRequest {}
+
+message ListDiaryMemosRequest {
+  // Optional. A calendar day in YYYY-MM-DD format.
+  string date = 1 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A calendar month in YYYY-MM format.
+  string month = 2 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. One exact tag, without the leading hash.
+  string tag = 3 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. Defaults to 50 and is capped at 1000.
+  int32 page_size = 4 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A token from the previous page.
+  string page_token = 5 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. An IANA time zone for calendar days and months. Defaults to UTC.
+  string time_zone = 6 [(google.api.field_behavior) = OPTIONAL];
+
+  // Optional. A CEL filter applied to the timeline entries, such as a saved view.
+  string filter = 7 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ListDiaryMemosResponse {
+  // The entries in descending creation-time order.
+  repeated Memo memos = 1;
+
+  string next_page_token = 2;
+
+  // Dates with entries in the selected month, regardless of date and tag filters.
+  repeated string dates = 3;
+
+  // Tags available in the selected month, regardless of date and tag filters.
+  repeated string tags = 4;
+
+  // Entry counts per local date in the selected month, regardless of timeline filters.
+  map<string, int32> date_counts = 5;
+
+  // Entry counts per tag in the selected month, regardless of timeline filters.
+  map<string, int32> tag_counts = 6;
+}
+
+message SetDiaryPasswordRequest {
+  string password = 1 [(google.api.field_behavior) = REQUIRED];
+
+  // Required when the user already has a diary password.
+  string current_password = 2 [(google.api.field_behavior) = OPTIONAL];
+}
+
+message ResetDiaryPasswordRequest {
+  string password = 1 [(google.api.field_behavior) = REQUIRED];
+  string account_password = 2 [(google.api.field_behavior) = REQUIRED];
+}
+
+message DisableDiaryRequest {}

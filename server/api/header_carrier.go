@@ -116,7 +116,14 @@ func connectWithHeaderCarrier[T any](ctx context.Context, fn func(context.Contex
 	// Apply any headers set via the header carrier
 	if carrier := GetHeaderCarrier(ctx); carrier != nil {
 		for key, value := range carrier.All() {
-			connectResp.Header().Set(key, value)
+			if isDiarySetCookieHeader(key) {
+				key = "Set-Cookie"
+			}
+			if key == "Set-Cookie" {
+				connectResp.Header().Add(key, value)
+			} else {
+				connectResp.Header().Set(key, value)
+			}
 		}
 	}
 

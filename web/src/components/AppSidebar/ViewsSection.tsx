@@ -34,20 +34,29 @@ const VIEW_MENU_TRIGGER_CLASSES = cn(
   "text-mu-text-secondary transition-opacity md:opacity-0 md:group-hover/view:opacity-100 md:focus-visible:opacity-100 data-popup-open:opacity-100",
 );
 
-const ViewsSection = ({ manageActive = false }: { manageActive?: boolean }) => {
+interface ViewsSectionProps {
+  manageActive?: boolean;
+  selection?: { viewId?: string; onChange: (viewId?: string) => void };
+}
+
+const ViewsSection = ({ manageActive = false, selection }: ViewsSectionProps) => {
   const t = useTranslate();
   const navigate = useNavigate();
   const currentUser = useCurrentUser();
   const queryClient = useQueryClient();
   const { data: memoViews = [], isPending, isError } = useMemoViews(currentUser?.name);
-  const { memoView: selectedMemoView, setMemoView } = useMemoFilterContext();
+  const { memoView: collectionView, setMemoView } = useMemoFilterContext();
+  const selectedMemoView = selection ? selection.viewId : collectionView;
+  const setSelectedMemoView = selection?.onChange ?? setMemoView;
   const { setMobileOpen } = useAppSidebar();
   const [deleteTarget, setDeleteTarget] = useState<MemoView>();
   const location = useLocation();
 
   const handleView = (viewId: string) => {
-    setMemoView(selectedMemoView === viewId ? undefined : viewId);
-    if (!isMemoCollectionRoute(location.pathname)) navigate({ pathname: getCollectionHomePath(location), search: location.search });
+    setSelectedMemoView(selectedMemoView === viewId ? undefined : viewId);
+    if (!selection && !isMemoCollectionRoute(location.pathname)) {
+      navigate({ pathname: getCollectionHomePath(location), search: location.search });
+    }
     setMobileOpen(false);
   };
 
@@ -61,7 +70,7 @@ const ViewsSection = ({ manageActive = false }: { manageActive?: boolean }) => {
     try {
       await userServiceClient.deleteMemoView({ name: deleteTarget.name });
       await queryClient.invalidateQueries({ queryKey: userKeys.memoViews(currentUser?.name) });
-      if (selectedMemoView === getMemoViewId(deleteTarget.name)) setMemoView(undefined);
+      if (selectedMemoView === getMemoViewId(deleteTarget.name)) setSelectedMemoView(undefined);
       toast.add({ title: t("setting.memo-view.delete-success", { title: deleteTarget.title }), type: "success" });
     } catch (error: unknown) {
       handleError(error, showErrorToast, { context: "Delete memo view" });

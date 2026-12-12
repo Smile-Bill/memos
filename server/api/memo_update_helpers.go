@@ -11,7 +11,7 @@ import (
 )
 
 func (s *APIService) buildUpdatedMemoState(ctx context.Context, memoID int32) (*store.Memo, *store.Memo, *apipb.Memo, error) {
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: &memoID})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{ID: &memoID})
 	if err != nil {
 		return nil, nil, nil, errors.Wrap(err, "failed to get memo")
 	}

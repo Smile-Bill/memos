@@ -18,8 +18,9 @@ import SidebarSection from "./SidebarSection";
 interface Props {
   tagCount: Record<string, number>;
   onSelect?: () => void;
-  /** Whose tags these are; keeps tree expansion state from bleeding between users and views. */
-  scope: string;
+  /** Whose tags these are. Omit to keep tree expansion in memory. */
+  scope?: string;
+  selection?: { tag?: string; onChange: (tag?: string) => void };
 }
 
 const TagPath = forwardRef<HTMLSpanElement, { tag: string }>(({ tag }, ref) => {
@@ -69,11 +70,13 @@ const FlatTagRow = ({ tag, amount, active, ariaLabel, onClick }: FlatTagRowProps
   );
 };
 
-const TagsSection = ({ tagCount, onSelect, scope }: Props) => {
+const TagsSection = ({ tagCount, onSelect, scope, selection }: Props) => {
   const t = useTranslate();
   const { getFiltersByFactor, addFilter, removeFilter } = useMemoFilterContext();
   const [treeMode, setTreeMode] = useLocalStorage<boolean>("tag-view-as-tree", false);
-  const activeTags = new Set(getFiltersByFactor("tagSearch").map((filter) => filter.value));
+  const activeTags = new Set(
+    selection ? (selection.tag ? [selection.tag] : []) : getFiltersByFactor("tagSearch").map((filter) => filter.value),
+  );
   const activeTag = activeTags.values().next().value as string | undefined;
   const tags = useMemo(() => Object.entries(tagCount).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])), [tagCount]);
 
@@ -83,7 +86,9 @@ const TagsSection = ({ tagCount, onSelect, scope }: Props) => {
 
   const handleTagClick = (tag: string) => {
     const active = activeTags.has(tag);
-    if (active) {
+    if (selection) {
+      selection.onChange(active ? undefined : tag);
+    } else if (active) {
       removeFilter((filter) => filter.factor === "tagSearch" && filter.value === tag);
     } else {
       removeFilter((filter) => filter.factor === "tagSearch");

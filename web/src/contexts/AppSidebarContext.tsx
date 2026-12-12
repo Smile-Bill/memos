@@ -22,6 +22,19 @@ export interface MemoDetailSidebarDescriptor {
   onShareImageOpen?: () => void;
 }
 
+export interface DiarySidebarDescriptor {
+  month: string;
+  date?: string;
+  tag?: string;
+  viewId?: string;
+  dateCounts?: Record<string, number>;
+  tagCounts?: Record<string, number>;
+  onMonthChange: (month: string) => void;
+  onDayClick: (date: string) => void;
+  onTagChange: (tag?: string) => void;
+  onViewChange: (viewId?: string) => void;
+}
+
 interface AppSidebarContextValue {
   attachmentSection: AttachmentSection;
   setAttachmentSection: (section: AttachmentSection) => void;
@@ -29,6 +42,8 @@ interface AppSidebarContextValue {
   setInboxFilter: (filter: InboxFilter) => void;
   memoDetail: MemoDetailSidebarDescriptor | undefined;
   setMemoDetail: (descriptor?: MemoDetailSidebarDescriptor) => void;
+  diary: DiarySidebarDescriptor | undefined;
+  setDiary: (descriptor?: DiarySidebarDescriptor) => void;
   mobileOpen: boolean;
   setMobileOpen: (open: boolean) => void;
   closeMobileThen: (action: () => void) => void;
@@ -44,6 +59,7 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
   const [attachmentSection, setAttachmentSection] = useState<AttachmentSection>("all");
   const [inboxFilter, setInboxFilter] = useState<InboxFilter>("all");
   const [memoDetail, setMemoDetailState] = useState<MemoDetailSidebarDescriptor>();
+  const [diary, setDiary] = useState<DiarySidebarDescriptor>();
   const [mobileOpen, setMobileOpen] = useState(false);
   const pendingMobileCloseActionRef = useRef<(() => void) | undefined>(undefined);
   const scheduledMobileCloseActionFrameRef = useRef<number | undefined>(undefined);
@@ -107,6 +123,8 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       setInboxFilter,
       memoDetail,
       setMemoDetail,
+      diary,
+      setDiary,
       mobileOpen,
       setMobileOpen,
       closeMobileThen,
@@ -114,7 +132,7 @@ export const AppSidebarProvider = ({ children }: { children: ReactNode }) => {
       quickFindOpen,
       setQuickFindOpen,
     }),
-    [attachmentSection, inboxFilter, memoDetail, setMemoDetail, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
+    [attachmentSection, inboxFilter, memoDetail, setMemoDetail, diary, mobileOpen, closeMobileThen, completeMobileClose, quickFindOpen],
   );
 
   return <AppSidebarContext.Provider value={value}>{children}</AppSidebarContext.Provider>;
@@ -127,3 +145,5 @@ export const useAppSidebar = () => {
   }
   return context;
 };
+
+export const useDiarySidebar = () => useContext(AppSidebarContext)?.diary;

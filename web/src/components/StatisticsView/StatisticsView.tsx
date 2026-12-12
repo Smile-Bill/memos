@@ -11,31 +11,45 @@ interface Props {
   onDateSelect?: () => void;
 }
 
+interface SidebarCalendarProps extends Pick<Props, "statisticsData"> {
+  month: string;
+  selectedDate?: string;
+  onMonthChange: (month: string) => void;
+  onDayClick: (date: string) => void;
+}
+
+export const SidebarCalendar = ({ statisticsData, month, selectedDate, onMonthChange, onDayClick }: SidebarCalendarProps) => (
+  <div className="group flex w-full flex-col text-mu-text-secondary animate-fade-in">
+    <MonthNavigator visibleMonth={month} onMonthChange={onMonthChange} />
+    <div className="w-full animate-scale-in">
+      <MonthCalendar
+        month={month}
+        data={statisticsData.activityStats}
+        selectedDate={selectedDate}
+        onClick={onDayClick}
+        timeBasis={statisticsData.timeBasis}
+      />
+    </div>
+  </div>
+);
+
 const StatisticsView = (props: Props) => {
-  const { statisticsData } = props;
-  const { activityStats, timeBasis } = statisticsData;
   const { filters } = useMemoFilterContext();
   const navigateToDateFilter = useDateFilterNavigation();
   const [visibleMonthString, setVisibleMonthString] = useState(getCurrentMonth);
   const selectedDate = filters.find((filter) => filter.factor === "displayTime")?.value;
 
   return (
-    <div className="group flex w-full flex-col text-mu-text-secondary animate-fade-in">
-      <MonthNavigator visibleMonth={visibleMonthString} onMonthChange={setVisibleMonthString} />
-
-      <div className="w-full animate-scale-in">
-        <MonthCalendar
-          month={visibleMonthString}
-          data={activityStats}
-          selectedDate={selectedDate}
-          onClick={(date) => {
-            navigateToDateFilter(date);
-            props.onDateSelect?.();
-          }}
-          timeBasis={timeBasis}
-        />
-      </div>
-    </div>
+    <SidebarCalendar
+      statisticsData={props.statisticsData}
+      month={visibleMonthString}
+      selectedDate={selectedDate}
+      onMonthChange={setVisibleMonthString}
+      onDayClick={(date) => {
+        navigateToDateFilter(date);
+        props.onDateSelect?.();
+      }}
+    />
   );
 };
 

@@ -24,6 +24,8 @@ message UserSetting {
     TAGS = 6;
     // Memo editor preferences of the user.
     EDITOR = 7;
+    // Private diary settings of the user.
+    DIARY = 8;
   }
 
   int32 user_id = 1;
@@ -37,7 +39,14 @@ message UserSetting {
     PersonalAccessTokensUserSetting personal_access_tokens = 7;
     TagsUserSetting tags = 8;
     EditorUserSetting editor = 9;
+    DiaryUserSetting diary = 10;
   }
+}
+
+message DiaryUserSetting {
+  bool enabled = 1;
+  string password_hash = 2;
+  string session_version = 3;
 }
 
 message GeneralUserSetting {

@@ -42,6 +42,20 @@
     "signin-unavailable-title": "O login não está disponível",
     "signups-closed-description": "As novas contas estão desativadas nesta instância. Contacte o seu administrador se precisar de acesso."
   },
+  "diary": {
+    "account-password": "Palavra-passe da conta",
+    "current-password": "Palavra-passe atual do diário",
+    "current-password-if-set": "Palavra-passe atual do diário (se definida)",
+    "disable": "Desativar diário",
+    "empty": "Não há entradas do diário aqui.",
+    "enable": "Ativar diário",
+    "incorrect-password": "Palavra-passe incorreta.",
+    "lock": "Bloquear diário",
+    "password": "Palavra-passe do diário",
+    "password-length": "Use uma palavra-passe de 1 a 72 bytes.",
+    "reset": "Repor a palavra-passe do diário",
+    "unlock": "Desbloquear diário"
+  },
   "common": {
     "about": "Sobre",
     "add": "Adicionar",
@@ -504,6 +518,9 @@
     "back-to-top": "Voltar ao Topo"
   },
   "setting": {
+    "diary": {
+      "label": "Diário"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token de acesso copiado para a área de transferência",
       "access-token-deleted": "Token de acesso `{{description}}` eliminado",

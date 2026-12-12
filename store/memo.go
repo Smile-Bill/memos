@@ -46,6 +46,18 @@ func (v Visibility) String() string {
 	return string(v)
 }
 
+// MemoDiaryScope selects which memos a query may return.
+type MemoDiaryScope int
+
+const (
+	// ExcludeDiary is the default for ordinary memo queries.
+	ExcludeDiary MemoDiaryScope = iota
+	// DiaryOnly selects diary entries. User-facing queries also set CreatorID.
+	DiaryOnly
+	// IncludeDiary is for named operations and internal maintenance.
+	IncludeDiary
+)
+
 type Memo struct {
 	// ID is the system generated unique identifier for the memo.
 	ID int32
@@ -62,6 +74,7 @@ type Memo struct {
 	Content    string
 	Visibility Visibility
 	Pinned     bool
+	Diary      bool
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
 
@@ -86,6 +99,7 @@ type FindMemo struct {
 	Access               *MemoAccessScope
 	ExcludeContent       bool
 	ExcludeComments      bool
+	DiaryScope           MemoDiaryScope
 	Filters              []string
 
 	// Pagination
@@ -96,6 +110,18 @@ type FindMemo struct {
 	OrderByPinned    bool
 	OrderByUpdatedTs bool
 	OrderByTimeAsc   bool
+}
+
+// Condition applies the diary scope to a memo table or alias before pagination.
+func (scope MemoDiaryScope) Condition(table string) string {
+	switch scope {
+	case DiaryOnly:
+		return table + ".diary = TRUE"
+	case IncludeDiary:
+		return "1 = 1"
+	default:
+		return table + ".diary = FALSE"
+	}
 }
 
 type FindMemoPayload struct {
@@ -148,6 +174,7 @@ type UpdateMemo struct {
 	Content    *string
 	Visibility *Visibility
 	Pinned     *bool
+	Diary      *bool
 	Payload    *storepb.MemoPayload
 	SpaceID    *int32
 	ClearSpace bool
@@ -421,6 +448,7 @@ func isLifecycleOnlyMemoUpdate(update *UpdateMemo) bool {
 		update.RowStatus == nil &&
 		update.Content == nil &&
 		update.Pinned == nil &&
+		update.Diary == nil &&
 		update.Payload == nil
 }
 
@@ -448,7 +476,7 @@ func (s *Store) DeleteMemo(ctx context.Context, delete *DeleteMemo) error {
 	if delete == nil || delete.ID <= 0 {
 		return errors.New("memo deletion requires a memo")
 	}
-	memo, err := s.GetMemo(ctx, &FindMemo{ID: &delete.ID})
+	memo, err := s.GetMemo(ctx, &FindMemo{ID: &delete.ID, DiaryScope: IncludeDiary})
 	if err != nil {
 		return err
 	}

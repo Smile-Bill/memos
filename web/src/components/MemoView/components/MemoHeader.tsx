@@ -77,7 +77,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
             timeTooltip={timeTooltip}
             memoName={memo.name}
             parentPage={parentPage}
-            isCurrentPage={isMemoDetailPath(location.pathname, memo.name)}
+            isCurrentPage={Boolean(memo.diary) || isMemoDetailPath(location.pathname, memo.name)}
           />
           {spaceMetadata}
         </div>
@@ -85,7 +85,7 @@ const MemoHeader: React.FC<MemoHeaderProps> = ({ cardRef, timeDisplay = "relativ
       </div>
 
       <div data-slot="memo-header-actions" className="flex shrink-0 select-none flex-row items-center justify-end gap-1">
-        {currentUser && !isArchived && (
+        {currentUser && !isArchived && !memo.diary && (
           // On desktop the picker's trigger shows only while the card is engaged or the picker is open.
           <span className="flex sm:hidden sm:group-hover:flex sm:group-focus-within:flex sm:has-[[data-popup-open]]:flex">
             <ReactionSelector memo={memo} trigger={<Button variant="ghost" size="sm" icon={<SmilePlusIcon />} />} />

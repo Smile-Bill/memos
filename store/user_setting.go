@@ -673,6 +673,12 @@ func convertUserSettingFromRaw(raw *UserSetting) (*storepb.UserSetting, error) {
 	}
 
 	switch raw.Key {
+	case storepb.UserSetting_DIARY:
+		value := &storepb.DiaryUserSetting{}
+		if err := protojsonUnmarshaler.Unmarshal([]byte(raw.Value), value); err != nil {
+			return nil, errors.Wrap(err, "unmarshal diary user setting")
+		}
+		userSetting.Value = &storepb.UserSetting_Diary{Diary: value}
 	case storepb.UserSetting_MEMO_VIEWS:
 		memoViewsUserSetting := &storepb.MemoViewsUserSetting{}
 		if err := protojsonUnmarshaler.Unmarshal([]byte(raw.Value), memoViewsUserSetting); err != nil {
@@ -728,6 +734,12 @@ func convertUserSettingToRaw(userSetting *storepb.UserSetting) (*UserSetting, er
 	}
 
 	switch userSetting.Key {
+	case storepb.UserSetting_DIARY:
+		value, err := protojson.Marshal(userSetting.GetDiary())
+		if err != nil {
+			return nil, errors.Wrap(err, "marshal diary user setting")
+		}
+		raw.Value = string(value)
 	case storepb.UserSetting_MEMO_VIEWS:
 		memoViewsUserSetting := userSetting.GetMemoViews()
 		value, err := protojson.Marshal(memoViewsUserSetting)

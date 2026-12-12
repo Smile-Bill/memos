@@ -2,6 +2,7 @@ import {
   ArrowLeftRightIcon,
   AstroidIcon,
   BarChart3Icon,
+  BookLockIcon,
   CogIcon,
   DatabaseIcon,
   FileCogIcon,
@@ -22,6 +23,7 @@ import { type ComponentType } from "react";
 import AccessTokenSection from "@/components/Settings/AccessTokenSection";
 import AISection from "@/components/Settings/AISection";
 import ConfigurationSection from "@/components/Settings/ConfigurationSection";
+import DiarySection from "@/components/Settings/DiarySection";
 import EditorSection from "@/components/Settings/EditorSection";
 import InstanceSection from "@/components/Settings/InstanceSection";
 import MemberSection from "@/components/Settings/MemberSection";
@@ -45,6 +47,7 @@ export type SettingSectionKey =
   | "access-token"
   | "preference"
   | "editor"
+  | "diary"
   | "webhook"
   | "member"
   | "system"
@@ -103,6 +106,13 @@ export const SETTINGS_SECTIONS: SettingSectionDefinition[] = [
     labelKey: "setting.editor.label",
     icon: SquarePenIcon,
     component: EditorSection,
+  },
+  {
+    key: "diary",
+    scope: "basic",
+    labelKey: "setting.diary.label",
+    icon: BookLockIcon,
+    component: DiarySection,
   },
   {
     key: "webhook",

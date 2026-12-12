@@ -28,8 +28,8 @@ interface TagTreeNode {
 interface Props {
   tagAmounts: [tag: string, amount: number][];
   activeTag?: string;
-  /** Identifies whose tags these are, so expansion persists per tenant rather than per browser. */
-  scope: string;
+  /** Identifies whose tags these are. Omit for tags whose paths must stay in memory. */
+  scope?: string;
   onTagClick: (tag: string) => void;
 }
 
@@ -213,7 +213,10 @@ const TagTree = ({ tagAmounts, activeTag, scope, onTagClick }: Props) => {
   const tags = useMemo(() => buildTagTree(tagAmounts), [tagAmounts]);
   // Scoped per tenant: the paths are one account's tag names, so another user's profile tree
   // must not decide what your own library shows.
-  const [state, setState] = useLocalStorage<TagTreeExpansion>(`tag-tree-expanded:${scope}`, EMPTY_EXPANSION);
+  const [state, setState] = useLocalStorage<TagTreeExpansion>(
+    scope === undefined ? undefined : `tag-tree-expanded:${scope}`,
+    EMPTY_EXPANSION,
+  );
   const expandedPaths = state?.expanded ?? EMPTY_EXPANSION.expanded;
   const expanded = useMemo(() => new Set(expandedPaths), [expandedPaths]);
 

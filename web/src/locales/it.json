@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Accesso non disponibile",
     "signups-closed-description": "La creazione di nuovi account è disabilitata su questa istanza. Contatta il tuo amministratore se hai bisogno di accedere."
   },
+  "diary": {
+    "account-password": "Password dell’account",
+    "current-password": "Password attuale del diario",
+    "current-password-if-set": "Password attuale del diario (se impostata)",
+    "disable": "Disattiva il diario",
+    "empty": "Qui non ci sono voci del diario.",
+    "enable": "Attiva il diario",
+    "incorrect-password": "Password errata.",
+    "lock": "Blocca il diario",
+    "password": "Password del diario",
+    "password-length": "Usa una password da 1 a 72 byte.",
+    "reset": "Reimposta la password del diario",
+    "unlock": "Sblocca il diario"
+  },
   "common": {
     "about": "Informazioni",
     "add": "Aggiungi",
@@ -504,6 +518,9 @@
     "back-to-top": "Torna su"
   },
   "setting": {
+    "diary": {
+      "label": "Diario"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token di accesso copiato negli appunti",
       "access-token-deleted": "Token di accesso `{{description}}` eliminato",

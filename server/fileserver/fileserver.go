@@ -24,6 +24,7 @@ import (
 	"golang.org/x/sync/semaphore"
 
 	"github.com/usememos/memos/core/access"
+	"github.com/usememos/memos/core/diary"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/imagelimit"
 	"github.com/usememos/memos/internal/motionphoto"
@@ -114,6 +115,7 @@ type FileServerService struct {
 	Profile       *profile.Profile
 	Store         *store.Store
 	authenticator *auth.Authenticator
+	diarySecret   string
 
 	// MemoExporter writes memo export archives; nil disables the export route.
 	MemoExporter MemoExporter
@@ -132,6 +134,7 @@ func NewFileServerService(profile *profile.Profile, store *store.Store, secret s
 		Profile:             profile,
 		Store:               store,
 		authenticator:       auth.NewAuthenticator(store, secret),
+		diarySecret:         secret,
 		thumbnailSemaphore:  semaphore.NewWeighted(maxConcurrentThumbnails),
 		memoExportSemaphore: semaphore.NewWeighted(1),
 	}
@@ -736,12 +739,34 @@ func (s *FileServerService) checkAttachmentPermission(ctx context.Context, r *ht
 		return access.MemoReadClassPrivate, nil
 	}
 
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: attachment.MemoID})
+	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: attachment.MemoID, DiaryScope: store.IncludeDiary})
 	if err != nil {
 		return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusInternalServerError, Message: "failed to find memo", Cause: err}
 	}
 	if memo == nil {
 		return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusNotFound, Message: "memo not found"}
+	}
+
+	if memo.Diary {
+		user, err := s.getCurrentUser(ctx, r)
+		if err != nil {
+			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusInternalServerError, Message: "failed to get current user", Cause: err}
+		}
+		if user == nil || user.ID != memo.CreatorID {
+			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusNotFound, Message: "memo not found"}
+		}
+		cookie, err := r.Cookie(auth.DiaryCookieName)
+		if err != nil {
+			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusUnauthorized, Message: "diary is locked"}
+		}
+		unlocked, err := diary.Unlocked(ctx, s.Store, s.diarySecret, user.ID, cookie.Value, time.Now())
+		if err != nil {
+			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusInternalServerError, Message: "failed to check diary session", Cause: err}
+		}
+		if !unlocked {
+			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusUnauthorized, Message: "diary is locked"}
+		}
+		return access.MemoReadClassPrivate, nil
 	}
 
 	allowAnonymous, err := s.Store.AllowsAnonymousAccess(ctx)

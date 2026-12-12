@@ -69,7 +69,7 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
   });
 
   // A comment opens in the context of its parent memo, never on its own.
-  const openItem = !isComment && !isInMemoDetailPage && (
+  const openItem = !memo.diary && !isComment && !isInMemoDetailPage && (
     <MenuPrimitive.LinkItem
       closeOnClick
       className={MENU_ROW_CLASSES.item}
@@ -86,9 +86,11 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
     <Menu.SubmenuRoot>
       <Menu.SubmenuTrigger icon={<CopyIcon />}>{t("common.copy")}</Menu.SubmenuTrigger>
       <Menu.Popup>
-        <Menu.Item onClick={handleCopyLink} icon={<LinkIcon />}>
-          {t("memo.copy-link")}
-        </Menu.Item>
+        {!memo.diary && (
+          <Menu.Item onClick={handleCopyLink} icon={<LinkIcon />}>
+            {t("memo.copy-link")}
+          </Menu.Item>
+        )}
         <Menu.Item onClick={handleCopyContent} icon={<FileTextIcon />}>
           {t("memo.copy-content")}
         </Menu.Item>
@@ -145,9 +147,11 @@ const MemoActionMenu = (props: MemoActionMenuProps) => {
         {!isComment && (
           <>
             <Menu.Separator />
-            <Menu.Item onClick={handleTogglePinMemoBtnClick} icon={memo.pinned ? <BookmarkMinusIcon /> : <BookmarkPlusIcon />}>
-              {memo.pinned ? t("common.unpin") : t("common.pin")}
-            </Menu.Item>
+            {!memo.diary && (
+              <Menu.Item onClick={handleTogglePinMemoBtnClick} icon={memo.pinned ? <BookmarkMinusIcon /> : <BookmarkPlusIcon />}>
+                {memo.pinned ? t("common.unpin") : t("common.pin")}
+              </Menu.Item>
+            )}
             <Menu.Item onClick={handleToggleMemoStatusClick} icon={<ArchiveIcon />}>
               {t("common.archive")}
             </Menu.Item>

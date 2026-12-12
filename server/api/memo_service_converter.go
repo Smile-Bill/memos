@@ -59,6 +59,9 @@ func (s *APIService) convertMemoFromStoreWithCreators(ctx context.Context, memo 
 		Visibility: convertVisibilityFromStore(memo.Visibility),
 		Pinned:     memo.Pinned,
 	}
+	if memo.Diary {
+		memoMessage.Diary = &memo.Diary
+	}
 	// An assigned memo needs a read context for its placement projection; an
 	// unassigned memo needs none.
 	var readContext access.MemoReadContext

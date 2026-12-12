@@ -42,6 +42,20 @@
     "signin-unavailable-title": "L'inici de sessió no està disponible",
     "signups-closed-description": "Els comptes nous estan desactivats en aquesta instància. Contacta amb el teu administrador si necessites accés."
   },
+  "diary": {
+    "account-password": "Contrasenya del compte",
+    "current-password": "Contrasenya actual del diari",
+    "current-password-if-set": "Contrasenya actual del diari (si n’hi ha)",
+    "disable": "Desactiva el diari",
+    "empty": "Aquí no hi ha entrades al diari.",
+    "enable": "Activa el diari",
+    "incorrect-password": "Contrasenya incorrecta.",
+    "lock": "Bloca el diari",
+    "password": "Contrasenya del diari",
+    "password-length": "Utilitza una contrasenya d’entre 1 i 72 bytes.",
+    "reset": "Restableix la contrasenya del diari",
+    "unlock": "Desbloqueja el diari"
+  },
   "common": {
     "about": "Quant a",
     "add": "Afegeix",
@@ -504,6 +518,9 @@
     "back-to-top": "Torna a dalt"
   },
   "setting": {
+    "diary": {
+      "label": "Diari"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token d'accés copiat al porta-retalls",
       "access-token-deleted": "Token d'accés `{{description}}` eliminat",

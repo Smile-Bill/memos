@@ -145,6 +145,20 @@
       "title": "Unlinked uploads"
     }
   },
+  "diary": {
+    "account-password": "Account password",
+    "current-password": "Current diary password",
+    "current-password-if-set": "Current diary password (if set)",
+    "disable": "Disable diary",
+    "empty": "No diary entries here.",
+    "enable": "Enable diary",
+    "incorrect-password": "Incorrect password.",
+    "lock": "Lock diary",
+    "password": "Diary password",
+    "password-length": "Use a password of 1 to 72 bytes.",
+    "reset": "Reset diary password",
+    "unlock": "Unlock diary"
+  },
   "common": {
     "about": "About",
     "actions": "Actions",
@@ -620,6 +634,9 @@
     "text": "Text"
   },
   "setting": {
+    "diary": {
+      "label": "Diary"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Access token copied to clipboard",
       "access-token-deleted": "Access token `{{description}}` deleted",

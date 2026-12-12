@@ -80,6 +80,20 @@
       "title": "Atsaistītas augšupielādes"
     }
   },
+  "diary": {
+    "account-password": "Konta parole",
+    "current-password": "Pašreizējā dienasgrāmatas parole",
+    "current-password-if-set": "Pašreizējā dienasgrāmatas parole (ja iestatīta)",
+    "disable": "Atspējot dienasgrāmatu",
+    "empty": "Šeit nav dienasgrāmatas ierakstu.",
+    "enable": "Iespējot dienasgrāmatu",
+    "incorrect-password": "Nepareiza parole.",
+    "lock": "Bloķēt dienasgrāmatu",
+    "password": "Dienasgrāmatas parole",
+    "password-length": "Izmantojiet 1–72 baitu garu paroli.",
+    "reset": "Atiestatīt dienasgrāmatas paroli",
+    "unlock": "Atbloķēt dienasgrāmatu"
+  },
   "common": {
     "about": "Par",
     "add": "Pievienot",
@@ -542,6 +556,9 @@
     "back-to-top": "Atpakaļ uz augšu"
   },
   "setting": {
+    "diary": {
+      "label": "Dienasgrāmata"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Piekļuves pilnvara ir kopēta starpliktuvē",
       "access-token-deleted": "Piekļuves pilnvara `{{description}}` ir izdzēsta",

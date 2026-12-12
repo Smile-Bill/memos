@@ -167,6 +167,9 @@ func (s *APIService) dispatchMemoMentionNotifications(ctx context.Context, memo 
 }
 
 func (s *APIService) dispatchMemoMentionNotificationsBestEffort(ctx context.Context, memo *store.Memo, relatedMemo *store.Memo, previousContent string) {
+	if memo.Diary {
+		return
+	}
 	if err := s.dispatchMemoMentionNotifications(ctx, memo, relatedMemo, previousContent); err != nil {
 		slog.Warn("Failed to dispatch memo mention notifications", slog.Any("err", err), slog.Int64("memo_id", int64(memo.ID)))
 	}

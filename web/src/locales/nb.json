@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Pålogging er ikke tilgjengelig",
     "signups-closed-description": "Nye kontoer er deaktivert på denne instansen. Kontakt administratoren din hvis du trenger tilgang."
   },
+  "diary": {
+    "account-password": "Kontopassord",
+    "current-password": "Nåværende dagbokpassord",
+    "current-password-if-set": "Nåværende dagbokpassord (hvis angitt)",
+    "disable": "Deaktiver dagbok",
+    "empty": "Ingen dagbokoppføringer her.",
+    "enable": "Aktiver dagbok",
+    "incorrect-password": "Feil passord.",
+    "lock": "Lås dagboken",
+    "password": "Dagbokpassord",
+    "password-length": "Bruk et passord på 1 til 72 byte.",
+    "reset": "Tilbakestill dagbokpassord",
+    "unlock": "Lås opp dagboken"
+  },
   "common": {
     "about": "Om",
     "add": "Legg til",
@@ -503,6 +517,9 @@
     "back-to-top": "Tilbake til toppen"
   },
   "setting": {
+    "diary": {
+      "label": "Dagbok"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Access token kopiert til utklippstavlen",
       "access-token-deleted": "Access token `{{description}}` slettet",

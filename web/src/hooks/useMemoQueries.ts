@@ -28,6 +28,7 @@ export const memoKeys = {
   all: ["memos"] as const,
   lists: () => [...memoKeys.all, "list"] as const,
   list: (filters: Partial<ListMemosRequest>) => [...memoKeys.lists(), filters] as const,
+  diaries: () => [...memoKeys.all, "diary"] as const,
   details: () => [...memoKeys.all, "detail"] as const,
   detail: (name: string) => [...memoKeys.details(), name] as const,
   comments: (name: string) => [...memoKeys.all, "comments", name] as const,
@@ -189,7 +190,22 @@ export function findMemoRecord(queryClient: QueryClient, name: string): Memo | n
   return found;
 }
 
+export function discardDiaryMemoQueries(client: QueryClient) {
+  client.removeQueries({ queryKey: memoKeys.diaries() });
+  client.removeQueries({
+    queryKey: memoKeys.details(),
+    predicate: ({ state }) => isMemo(state.data) && Boolean(state.data.diary),
+  });
+}
+
 function patchMemoInCollectionQueries(queryClient: QueryClient, update: MemoPatch) {
+  if (update.diary) {
+    for (const [key, data] of queryClient.getQueriesData<unknown>({ queryKey: memoKeys.all })) {
+      if (key[1] === "diary" || isMemo(data)) continue;
+      const next = mapMemoCollection(data, (memos) => filterMemos(memos, (memo) => memo.name !== update.name));
+      if (next !== data) queryClient.setQueryData(key, next);
+    }
+  }
   queryClient.setQueriesData<unknown>({ queryKey: memoKeys.all }, (data: unknown) =>
     isMemo(data) ? data : mapMemoCollection(data, (memos) => patchMemos(memos, update)),
   );
@@ -257,7 +273,8 @@ let memoLookupScheduled = false;
 
 async function getMemoOrNull(name: string): Promise<Memo | null> {
   try {
-    return await memoServiceClient.getMemo({ name });
+    const memo = await memoServiceClient.getMemo({ name });
+    return memo.diary ? null : memo;
   } catch (error) {
     if (isMemoUnavailableError(error)) return null;
     throw error;
@@ -313,7 +330,8 @@ function lookupMemo(name: string): Promise<Memo | null> {
  * time. A list of such cards costs one request for all the memos they name, not one each.
  */
 export function useMemoLookup(name: string, options?: { enabled?: boolean }) {
-  const record = useMemoRecord(name);
+  const memo = useMemoRecord(name);
+  const record = memo?.diary ? null : memo;
   const query = useQuery({
     queryKey: memoKeys.lookup(name),
     queryFn: () => lookupMemo(name),
@@ -402,6 +420,7 @@ export function useCreateMemo() {
     },
     onSuccess: (newMemo, { parent }) => {
       queryClient.setQueryData(memoKeys.detail(newMemo.name), newMemo);
+      if (newMemo.diary) queryClient.invalidateQueries({ queryKey: memoKeys.diaries() });
       queryClient.invalidateQueries({ queryKey: memoKeys.lists() });
       if (parent) {
         // The parent's comment list and its comment count.
@@ -479,7 +498,7 @@ export function useUpdateMemo(name: string | undefined) {
       return memo;
     },
     onMutate: async ({ update, updateMask }): Promise<MemoUpdateContext> => {
-      if (updateMask.includes("space")) return {};
+      if (updateMask.includes("space") || updateMask.includes("diary")) return {};
       if (!update.name) {
         return {};
       }
@@ -545,6 +564,7 @@ export function useUpdateMemo(name: string | undefined) {
       patchMemoInCollectionQueries(queryClient, memo);
       // A newer update queued behind this one refetches instead: a refetch sent now could answer after its reply.
       if (queued.length > 0) return;
+      if (updatedMemo.diary || updateMask.includes("diary")) queryClient.invalidateQueries({ queryKey: memoKeys.diaries() });
       invalidateAround(updatedMemo);
     },
   });
@@ -559,6 +579,7 @@ export function useDeleteMemo() {
       return name;
     },
     onSuccess: (name) => {
+      if (findMemoRecord(queryClient, name)?.diary) queryClient.invalidateQueries({ queryKey: memoKeys.diaries() });
       // Remove from cache
       queryClient.removeQueries({ queryKey: memoKeys.detail(name) });
       // Invalidate lists

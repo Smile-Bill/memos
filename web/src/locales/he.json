@@ -113,6 +113,20 @@
       "title": "קבצים שהועלו ואינם מקושרים"
     }
   },
+  "diary": {
+    "account-password": "סיסמת החשבון",
+    "current-password": "סיסמת היומן הנוכחית",
+    "current-password-if-set": "סיסמת היומן הנוכחית (אם הוגדרה)",
+    "disable": "השבתת היומן",
+    "empty": "אין כאן רשומות ביומן.",
+    "enable": "הפעלת היומן",
+    "incorrect-password": "הסיסמה שגויה.",
+    "lock": "נעילת היומן",
+    "password": "סיסמת היומן",
+    "password-length": "יש להשתמש בסיסמה באורך 1 עד 72 בתים.",
+    "reset": "איפוס סיסמת היומן",
+    "unlock": "פתיחת נעילת היומן"
+  },
   "common": {
     "about": "אודות",
     "actions": "פעולות",
@@ -575,6 +589,9 @@
     "back-to-top": "חזרה לראש הדף"
   },
   "setting": {
+    "diary": {
+      "label": "יומן"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "אסימון הגישה הועתק ללוח",
       "access-token-deleted": "אסימון הגישה `{{description}}` נמחק",

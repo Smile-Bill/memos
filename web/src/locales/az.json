@@ -145,6 +145,20 @@
       "title": "Bağlanmamış yükləmələr"
     }
   },
+  "diary": {
+    "account-password": "Hesab parolu",
+    "current-password": "Cari gündəlik parolu",
+    "current-password-if-set": "Cari gündəlik parolu (təyin edilibsə)",
+    "disable": "Gündəliyi deaktiv et",
+    "empty": "Burada gündəlik qeydi yoxdur.",
+    "enable": "Gündəliyi aktiv et",
+    "incorrect-password": "Parol yanlışdır.",
+    "lock": "Gündəliyi kilidlə",
+    "password": "Gündəlik parolu",
+    "password-length": "1–72 baytlıq parol istifadə edin.",
+    "reset": "Gündəlik parolunu sıfırla",
+    "unlock": "Gündəliyin kilidini aç"
+  },
   "common": {
     "about": "Haqqında",
     "actions": "Əməliyyatlar",
@@ -620,6 +634,9 @@
     "text": "Mətn"
   },
   "setting": {
+    "diary": {
+      "label": "Gündəlik"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Giriş tokeni mübadilə buferinə kopyalandı",
       "access-token-deleted": "`{{description}}` giriş tokeni silindi",

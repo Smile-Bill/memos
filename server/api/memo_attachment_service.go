@@ -30,9 +30,9 @@ func (s *APIService) SetMemoAttachments(ctx context.Context, request *apipb.SetM
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
 	}
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to get memo")
+		return nil, err
 	}
 	if memo == nil {
 		return nil, status.Errorf(codes.NotFound, "memo not found")
@@ -491,9 +491,9 @@ func (s *APIService) ListMemoAttachments(ctx context.Context, request *apipb.Lis
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
 	}
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to get memo: %v", err)
+		return nil, err
 	}
 	if memo == nil {
 		return nil, status.Errorf(codes.NotFound, "memo not found")

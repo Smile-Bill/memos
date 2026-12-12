@@ -402,6 +402,104 @@ func TestPlanMemoImport(t *testing.T) {
 	require.Zero(t, plan.New)
 }
 
+func TestImportMemoExportDiaryUIDConflict(t *testing.T) {
+	ctx := t.Context()
+	ts := NewTestService(t)
+	t.Cleanup(ts.Cleanup)
+	owner, err := ts.CreateRegularUser(ctx, "import-diary-owner")
+	require.NoError(t, err)
+	ownerCtx := ts.CreateUserContext(ctx, owner.ID)
+
+	const diaryUID = "import-diary"
+	original, err := ts.Service.CreateMemo(ownerCtx, &apipb.CreateMemoRequest{
+		MemoId: diaryUID,
+		Memo:   &apipb.Memo{Content: "previously exported content", Visibility: apipb.Visibility_PUBLIC},
+	})
+	require.NoError(t, err)
+	const referenceUID = "import-reference"
+	reference, err := ts.Service.CreateMemo(ownerCtx, &apipb.CreateMemoRequest{
+		MemoId: referenceUID,
+		Memo: &apipb.Memo{
+			Content: "a memo with a reference",
+			Relations: []*apipb.MemoRelation{{
+				RelatedMemo: &apipb.MemoRelation_MemoRef{Name: original.Name},
+				Type:        apipb.MemoRelation_REFERENCE,
+			}},
+		},
+	})
+	require.NoError(t, err)
+	archive := exportArchive(t, ts, owner)
+	require.Len(t, archiveMemosByUID(archive)[referenceUID].Relations, 1)
+	_, err = ts.Service.DeleteMemo(ownerCtx, &apipb.DeleteMemoRequest{Name: reference.Name})
+	require.NoError(t, err)
+
+	unlocked := directDiaryContext(t, ts, ownerCtx, "diary-password")
+	_, err = ts.Service.UpdateMemo(unlocked, &apipb.UpdateMemoRequest{
+		Memo:       &apipb.Memo{Name: original.Name, Diary: new(true), Content: "current diary content"},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"diary", "content"}},
+	})
+	require.NoError(t, err)
+	_, err = ts.Service.LockDiary(unlocked, &apipb.LockDiaryRequest{})
+	require.NoError(t, err)
+
+	plan, err := ts.Service.PlanMemoImport(ownerCtx, owner, archive)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, plan.Existing)
+	require.EqualValues(t, 1, plan.New)
+	require.Zero(t, plan.Renamed)
+
+	skipped, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_SKIP)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, skipped.Skipped)
+	require.EqualValues(t, 1, skipped.Created)
+	require.Zero(t, skipped.Updated+skipped.Failed)
+	restored, err := ts.Store.GetMemo(ctx, &store.FindMemo{UID: new(referenceUID)})
+	require.NoError(t, err)
+	require.NotNil(t, restored)
+	relations, err := ts.Store.ListMemoRelations(ctx, &store.FindMemoRelation{MemoID: &restored.ID})
+	require.NoError(t, err)
+	require.Empty(t, relations, "archive references cannot resolve to a skipped diary entry")
+
+	replaced, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_REPLACE)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, replaced.Skipped)
+	require.EqualValues(t, 1, replaced.Updated)
+	require.Zero(t, replaced.Created+replaced.Failed)
+	require.NotEmpty(t, replaced.Warnings)
+	require.Equal(t, diaryUID, replaced.Warnings[0].MemoUid)
+
+	duplicated, err := ts.Service.ImportMemoExport(ownerCtx, owner, archive, apipb.ImportMemosRequest_DUPLICATE)
+	require.NoError(t, err)
+	require.EqualValues(t, 2, duplicated.Created)
+	require.Zero(t, duplicated.Skipped+duplicated.Updated+duplicated.Failed)
+
+	other, err := ts.CreateRegularUser(ctx, "import-diary-other")
+	require.NoError(t, err)
+	otherCtx := ts.CreateUserContext(ctx, other.ID)
+	plan, err = ts.Service.PlanMemoImport(otherCtx, other, archive)
+	require.NoError(t, err)
+	require.EqualValues(t, 2, plan.Renamed)
+	require.Zero(t, plan.Existing+plan.New)
+	renamed, err := ts.Service.ImportMemoExport(otherCtx, other, archive, apipb.ImportMemosRequest_REPLACE)
+	require.NoError(t, err)
+	require.EqualValues(t, 2, renamed.Created)
+	require.Zero(t, renamed.Skipped+renamed.Updated+renamed.Failed)
+	memos, err := ts.Store.ListMemos(ctx, &store.FindMemo{CreatorID: &other.ID})
+	require.NoError(t, err)
+	require.Len(t, memos, 2)
+	for _, memo := range memos {
+		require.NotEqual(t, diaryUID, memo.UID)
+		require.False(t, memo.Diary)
+	}
+
+	diaryEntry, err := ts.Store.GetMemo(ctx, &store.FindMemo{UID: new(diaryUID), DiaryScope: store.DiaryOnly})
+	require.NoError(t, err)
+	require.NotNil(t, diaryEntry)
+	require.Equal(t, owner.ID, diaryEntry.CreatorID)
+	require.Equal(t, store.Private, diaryEntry.Visibility)
+	require.Equal(t, "current diary content", diaryEntry.Content)
+}
+
 func TestImportMemoExportConflictPolicies(t *testing.T) {
 	ts := NewTestService(t)
 	defer ts.Cleanup()

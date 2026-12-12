@@ -1,5 +1,6 @@
-import { useLocation } from "react-router-dom";
+import { matchPath, useLocation } from "react-router-dom";
 import { isMemoResourcePath, withMemoFilter } from "@/components/MemoView/navigation";
+import { useDiarySidebar } from "@/contexts/AppSidebarContext";
 import { type MemoFilter, stringifyFilters, useMemoFilterContext } from "@/contexts/MemoFilterContext";
 import useNavigateTo from "@/hooks/useNavigateTo";
 import { Routes } from "@/router";
@@ -11,9 +12,14 @@ import { Routes } from "@/router";
 export function useTagNavigation(parentPage: string | undefined): (tag: string) => void {
   const location = useLocation();
   const navigateTo = useNavigateTo();
+  const diary = useDiarySidebar();
   const { getFiltersByFactor, removeFilter, addFilter } = useMemoFilterContext();
 
   return (tag: string) => {
+    if (matchPath(Routes.DIARY, location.pathname)) {
+      diary?.onTagChange(diary.tag === tag ? undefined : tag);
+      return;
+    }
     if (isMemoResourcePath(location.pathname)) {
       navigateTo(withMemoFilter(parentPage || Routes.HOME, stringifyFilters([{ factor: "tagSearch", value: tag }])));
       return;

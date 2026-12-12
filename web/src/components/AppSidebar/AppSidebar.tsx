@@ -2,6 +2,7 @@ import { Button, Drawer, Tooltip } from "@usememos/ui";
 import {
   ArchiveIcon,
   BellIcon,
+  BookLockIcon,
   CalendarDaysIcon,
   FileAudioIcon,
   FileTextIcon,
@@ -22,7 +23,7 @@ import { MAP_MEMO_FILTER } from "@/components/MapView/useMapMemos";
 import { MemoDetailSidebar } from "@/components/MemoDetailSidebar";
 import MemoDisplaySettingMenu from "@/components/MemoDisplaySettingMenu";
 import { DEFAULT_SETTING_SECTION, SETTINGS_SECTIONS } from "@/components/Settings/settingSections";
-import StatisticsView from "@/components/StatisticsView";
+import StatisticsView, { SidebarCalendar } from "@/components/StatisticsView";
 import { type AttachmentSection, type InboxFilter, useAppSidebar } from "@/contexts/AppSidebarContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useGlobalMemoEditor } from "@/contexts/GlobalMemoEditorContext";
@@ -249,6 +250,35 @@ const MemoDetailSidebarContent = () => {
   );
 };
 
+const DiarySidebarContent = () => {
+  const t = useTranslate();
+  const { diary, setMobileOpen } = useAppSidebar();
+  if (!diary) return null;
+
+  return (
+    <div className={SIDEBAR_SECTION_STACK_CLASSES}>
+      <SidebarSection ariaLabel={t("common.statistics")}>
+        <SidebarCalendar
+          statisticsData={{ activityStats: diary.dateCounts ?? {}, timeBasis: "create_time" }}
+          month={diary.month}
+          selectedDate={diary.date}
+          onMonthChange={diary.onMonthChange}
+          onDayClick={(date) => {
+            diary.onDayClick(date);
+            setMobileOpen(false);
+          }}
+        />
+      </SidebarSection>
+      <ViewsSection selection={{ viewId: diary.viewId, onChange: diary.onViewChange }} />
+      <TagsSection
+        tagCount={diary.tagCounts ?? {}}
+        selection={{ tag: diary.tag, onChange: diary.onTagChange }}
+        onSelect={() => setMobileOpen(false)}
+      />
+    </div>
+  );
+};
+
 const RouteSidebarContent = () => {
   const location = useLocation();
   const kind = getSidebarRouteKind(location.pathname);
@@ -262,6 +292,7 @@ const RouteSidebarContent = () => {
   if (kind === "inbox") return <InboxSidebarContent />;
   if (kind === "settings") return <SettingsSidebarContent />;
   if (kind === "memo") return <MemoDetailSidebarContent />;
+  if (kind === "diary") return <DiarySidebarContent />;
   if (kind === "common") return <CommonSidebarContent />;
   return null;
 };
@@ -270,6 +301,7 @@ const RouteSidebarContent = () => {
 const NAV_DESTINATIONS = [
   { kind: "calendar", labelKey: "common.calendar", pathname: ROUTES.CALENDAR, icon: CalendarDaysIcon, signedInOnly: false },
   { kind: "map", labelKey: "common.map", pathname: ROUTES.MAP, icon: MapIcon, signedInOnly: false },
+  { kind: "diary", labelKey: "setting.diary.label", pathname: ROUTES.DIARY, icon: BookLockIcon, signedInOnly: true },
   { kind: "attachments", labelKey: "common.attachments", pathname: ROUTES.ATTACHMENTS, icon: PaperclipIcon, signedInOnly: true },
 ] as const;
 
@@ -375,7 +407,7 @@ const GlobalNavigation = () => {
         {destinations.map((destination) => (
           <NavPill
             key={destination.kind}
-            to={navigationPath(destination.pathname)}
+            to={destination.kind === "diary" ? ROUTES.DIARY : navigationPath(destination.pathname)}
             label={t(destination.labelKey)}
             icon={destination.icon}
             active={destination.kind === routeKind}

@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Вход недоступен",
     "signups-closed-description": "Создание новых учётных записей на этом сервере отключено. Если вам нужен доступ, обратитесь к администратору."
   },
+  "diary": {
+    "account-password": "Пароль аккаунта",
+    "current-password": "Текущий пароль дневника",
+    "current-password-if-set": "Текущий пароль дневника (если задан)",
+    "disable": "Отключить дневник",
+    "empty": "Здесь нет записей дневника.",
+    "enable": "Включить дневник",
+    "incorrect-password": "Неверный пароль.",
+    "lock": "Заблокировать дневник",
+    "password": "Пароль дневника",
+    "password-length": "Используйте пароль длиной от 1 до 72 байт.",
+    "reset": "Сбросить пароль дневника",
+    "unlock": "Разблокировать дневник"
+  },
   "common": {
     "about": "О Memos",
     "add": "Добавить",
@@ -505,6 +519,9 @@
     "back-to-top": "В начало"
   },
   "setting": {
+    "diary": {
+      "label": "Дневник"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Токен скопирован в буфер обмена",
       "access-token-deleted": "Токен доступа `{{description}}` удален",

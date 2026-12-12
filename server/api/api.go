@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/encoding/protojson"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/pkg/errors"
 	"golang.org/x/sync/semaphore"
 
+	"github.com/usememos/memos/core/diary"
 	"github.com/usememos/memos/core/notification"
 	"github.com/usememos/memos/internal/httphandler"
 	"github.com/usememos/memos/internal/linkmeta"
@@ -62,6 +64,7 @@ type APIService struct {
 	apipb.UnimplementedAuthServiceServer
 	apipb.UnimplementedUserServiceServer
 	apipb.UnimplementedMemoServiceServer
+	apipb.UnimplementedDiaryServiceServer
 	apipb.UnimplementedSpaceServiceServer
 	apipb.UnimplementedAttachmentServiceServer
 	apipb.UnimplementedAIServiceServer
@@ -94,6 +97,7 @@ type APIService struct {
 	attachmentUploads   attachmentUploads
 	attachmentReplaces  attachmentReplaceLocks
 	memoImports         memoImports
+	diaryService        *diary.Service
 }
 
 // NewAPIService creates an API v1 service with its shared dependencies.
@@ -104,6 +108,7 @@ func NewAPIService(secret string, profile *profile.Profile, store *store.Store) 
 	)
 	service := &APIService{
 		Secret:                   secret,
+		diaryService:             diary.New(store, secret),
 		Profile:                  profile,
 		Store:                    store,
 		MarkdownService:          markdownService,
@@ -192,6 +197,18 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		runtime.WithMiddlewares(gatewayAuthMiddleware),
 		runtime.WithErrorHandler(gatewayErrorHandler),
 		runtime.WithIncomingHeaderMatcher(gatewayIncomingHeaderMatcher),
+		runtime.WithMetadata(func(_ context.Context, r *http.Request) metadata.MD {
+			if cookie, err := r.Cookie(auth.DiaryCookieName); err == nil {
+				return metadata.Pairs(diaryCookieMetadata, cookie.Value)
+			}
+			return nil
+		}),
+		runtime.WithOutgoingHeaderMatcher(func(key string) (string, bool) {
+			if isDiarySetCookieHeader(key) {
+				return "Set-Cookie", true
+			}
+			return runtime.MetadataHeaderPrefix + key, true
+		}),
 	)
 	if err := apipb.RegisterInstanceServiceHandlerServer(ctx, gwMux, s); err != nil {
 		return nil, err
@@ -203,6 +220,9 @@ func (s *APIService) NewHandler(ctx context.Context) (http.Handler, error) {
 		return nil, err
 	}
 	if err := apipb.RegisterMemoServiceHandlerServer(ctx, gwMux, s); err != nil {
+		return nil, err
+	}
+	if err := apipb.RegisterDiaryServiceHandlerServer(ctx, gwMux, s); err != nil {
 		return nil, err
 	}
 	if err := apipb.RegisterSpaceServiceHandlerServer(ctx, gwMux, s); err != nil {

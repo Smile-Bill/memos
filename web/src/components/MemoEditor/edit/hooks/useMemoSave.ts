@@ -23,6 +23,7 @@ interface UseMemoSaveOptions {
   parentSpace?: string;
   defaultSpace?: string;
   defaultVisibility?: Visibility;
+  defaultDiary?: boolean;
   defaultCreateTime?: Date;
   discardDraft: () => void;
   onConfirm?: (memoName: string) => void;
@@ -41,6 +42,7 @@ export function useMemoSave({
   parentSpace,
   defaultSpace,
   defaultVisibility,
+  defaultDiary,
   defaultCreateTime,
   discardDraft,
   onConfirm,
@@ -138,7 +140,7 @@ export function useMemoSave({
 
       dispatch(actions.reset());
       if (!memoName && defaultVisibility) {
-        dispatch(actions.setMetadata({ visibility: defaultVisibility }));
+        dispatch(actions.setMetadata({ visibility: defaultVisibility, diary: defaultDiary }));
       }
       // Reset creates a fresh editor state, so restore calendar-derived values
       // for the next memo created without remounting this composer.
@@ -182,6 +184,7 @@ export function useMemoSave({
     actions,
     createMemo,
     defaultCreateTime,
+    defaultDiary,
     defaultSpace,
     defaultVisibility,
     discardDraft,

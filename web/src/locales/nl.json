@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Aanmelden is niet beschikbaar",
     "signups-closed-description": "Nieuwe accounts zijn uitgeschakeld op deze instantie. Neem contact op met uw beheerder als u toegang nodig hebt."
   },
+  "diary": {
+    "account-password": "Accountwachtwoord",
+    "current-password": "Huidig dagboekwachtwoord",
+    "current-password-if-set": "Huidig dagboekwachtwoord (indien ingesteld)",
+    "disable": "Dagboek uitschakelen",
+    "empty": "Hier zijn geen dagboeknotities.",
+    "enable": "Dagboek inschakelen",
+    "incorrect-password": "Onjuist wachtwoord.",
+    "lock": "Dagboek vergrendelen",
+    "password": "Dagboekwachtwoord",
+    "password-length": "Gebruik een wachtwoord van 1 tot 72 bytes.",
+    "reset": "Dagboekwachtwoord opnieuw instellen",
+    "unlock": "Dagboek ontgrendelen"
+  },
   "common": {
     "about": "Over",
     "add": "Toevoegen",
@@ -503,6 +517,9 @@
     "back-to-top": "Terug naar boven"
   },
   "setting": {
+    "diary": {
+      "label": "Dagboek"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Accesstoken gekopieerd naar klembord",
       "access-token-deleted": "Accesstoken `{{description}}` verwijderd",

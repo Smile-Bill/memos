@@ -3,6 +3,7 @@ import { DrawingSheet } from "@/components/DrawingSheet";
 import { useAuth } from "@/contexts/AuthContext";
 import { useInstance } from "@/contexts/InstanceContext";
 import useCurrentUser from "@/hooks/useCurrentUser";
+import { useDiaryStatus } from "@/hooks/useDiaryQueries";
 import { useSourceMode } from "@/hooks/useSourceMode";
 import { showErrorToast, toast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
@@ -54,6 +55,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
   suggestions = [],
   defaultSpace,
   defaultVisibility,
+  defaultDiary,
   autoFocus,
   onFocusModeExit,
   onFocusModeChange,
@@ -100,7 +102,10 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const canChooseSpace = canChooseSpaceFor({ memo, currentUser, parentMemoName, defaultSpace });
   const editorSpace = memo ? draftSpace : parentMemoName ? parentSpace : (defaultSpace ?? draftSpace);
   // The instance says which AI features are ready; how they are configured is the admin's to see.
-  const canTranscribe = Boolean(profile.aiFeatures?.transcription);
+  const isDiary = useEditorSelector((s) => s.metadata.diary);
+  const { data: diaryStatus } = useDiaryStatus();
+  const canMarkDiary = Boolean(!parentMemoName && (!memo || memo.creator === currentUser?.name) && diaryStatus?.unlocked);
+  const canTranscribe = Boolean(!isDiary && profile.aiFeatures?.transcription);
 
   // Source mode only changes how the text is edited, so every composer offers it.
   const [editorMode, setEditorMode] = useSourceMode();
@@ -108,7 +113,9 @@ export const EditSession: React.FC<EditSessionProps> = ({
   const sourceMode = { isSourceMode, onToggle: () => setEditorMode(isSourceMode ? "rich" : "source") };
 
   const { isInitialized } = useMemoInit({ editorRef, draftKey, autoFocus, mode: editorMode });
-  const canSuggestTags = Boolean(currentUser && !memo && !parentMemoName && isInitialized && profile.aiFeatures?.tagSuggestions);
+  const canSuggestTags = Boolean(
+    !isDiary && currentUser && !memo && !parentMemoName && isInitialized && profile.aiFeatures?.tagSuggestions,
+  );
   const requestTags = useTagSuggestions();
   const suggestTags = canSuggestTags && !isSaving ? requestTags : undefined;
   // An edit starts from the memo and never persists a draft; only new memos and comments do.
@@ -316,6 +323,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
     parentSpace,
     defaultSpace,
     defaultVisibility,
+    defaultDiary,
     defaultCreateTime,
     discardDraft,
     onConfirm,
@@ -399,7 +407,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
             onEditDrawing={drawing.openExisting}
             openingDrawing={drawing.opening}
           />
-          {!memo && !parentMemoName && isInitialized && (suggestions.length > 0 || canSuggestTags) && (
+          {!isDiary && !memo && !parentMemoName && isInitialized && (suggestions.length > 0 || canSuggestTags) && (
             <EditorSuggestions onRetry={suggestTags} suggestions={suggestions} controllerRef={editorRef} space={editorSpace} />
           )}
           <EditorToolbar
@@ -409,6 +417,7 @@ export const EditSession: React.FC<EditSessionProps> = ({
             parentMemoName={parentMemoName}
             space={editorSpace}
             canChooseSpace={canChooseSpace}
+            canMarkDiary={canMarkDiary}
             defaultVisibility={defaultVisibility}
             onAudioRecorderClick={handleAudioRecorderClick}
             viewToggles={viewToggles}

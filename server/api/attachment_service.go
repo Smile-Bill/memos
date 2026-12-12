@@ -140,9 +140,9 @@ func (s *APIService) prepareAttachment(ctx context.Context, request *apipb.Creat
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
 		}
-		memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})
+		memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 		if err != nil {
-			return nil, status.Errorf(codes.Internal, "failed to find memo: %v", err)
+			return nil, err
 		}
 		if memo == nil {
 			return nil, status.Errorf(codes.NotFound, "memo not found: %s", *request.Attachment.Memo)
@@ -397,6 +397,11 @@ func (s *APIService) UpdateAttachment(ctx context.Context, request *apipb.Update
 		return nil, status.Errorf(codes.PermissionDenied, "permission denied")
 	}
 
+	if attachment.MemoID != nil {
+		if err := s.checkAttachmentAccess(ctx, attachment); err != nil {
+			return nil, err
+		}
+	}
 	update := &store.UpdateAttachment{
 		ID:        attachment.ID,
 		UpdatedTs: editedUpdatedTs(attachment),
@@ -534,9 +539,9 @@ func (s *APIService) validateAttachmentDeletionPreflight(ctx context.Context, us
 		memo := memos[*attachment.MemoID]
 		if memo == nil {
 			var err error
-			memo, err = s.Store.GetMemo(ctx, &store.FindMemo{ID: attachment.MemoID})
+			memo, err = s.getNamedMemo(ctx, store.FindMemo{ID: attachment.MemoID})
 			if err != nil {
-				return nil, status.Errorf(codes.Internal, "failed to get attachment memo: %v", err)
+				return nil, err
 			}
 			if memo == nil {
 				return nil, status.Errorf(codes.FailedPrecondition, "attachment memo no longer exists")
@@ -662,9 +667,9 @@ func (s *APIService) checkAttachmentAccess(ctx context.Context, attachment *stor
 	}
 
 	// For linked attachments, check memo visibility.
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{ID: attachment.MemoID})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{ID: attachment.MemoID})
 	if err != nil {
-		return status.Errorf(codes.Internal, "failed to get memo: %v", err)
+		return err
 	}
 	if memo == nil {
 		return status.Errorf(codes.NotFound, "memo not found")

@@ -1,0 +1,3 @@
+ALTER TABLE memo
+  ADD COLUMN diary BOOLEAN NOT NULL DEFAULT FALSE,
+  ADD CONSTRAINT memo_diary_private CHECK (NOT diary OR visibility = 'PRIVATE');

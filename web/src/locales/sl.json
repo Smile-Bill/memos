@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Prijava ni na voljo",
     "signups-closed-description": "Novi računi so v tem primerku onemogočeni. Če potrebujete dostop, se obrnite na skrbnika."
   },
+  "diary": {
+    "account-password": "Geslo računa",
+    "current-password": "Trenutno geslo dnevnika",
+    "current-password-if-set": "Trenutno geslo dnevnika (če je nastavljeno)",
+    "disable": "Onemogoči dnevnik",
+    "empty": "Tukaj ni dnevniških zapisov.",
+    "enable": "Omogoči dnevnik",
+    "incorrect-password": "Napačno geslo.",
+    "lock": "Zakleni dnevnik",
+    "password": "Geslo dnevnika",
+    "password-length": "Uporabi geslo dolžine od 1 do 72 bajtov.",
+    "reset": "Ponastavi geslo dnevnika",
+    "unlock": "Odkleni dnevnik"
+  },
   "common": {
     "about": "O programu",
     "add": "Dodaj",
@@ -505,6 +519,9 @@
     "back-to-top": "Nazaj na vrh"
   },
   "setting": {
+    "diary": {
+      "label": "Dnevnik"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Žeton za dostop je kopiran v odložišče",
       "access-token-deleted": "Dostopni žeton `{{description}}` je izbrisan",

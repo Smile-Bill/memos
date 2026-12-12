@@ -49,6 +49,10 @@ function buildUpdateMask(
     mask.add("visibility");
     patch.visibility = state.metadata.visibility;
   }
+  if (Boolean(state.metadata.diary) !== Boolean(prevMemo.diary)) {
+    mask.add("diary");
+    patch.diary = state.metadata.diary ?? false;
+  }
   // Placement and audience are validated together: a move always states the
   // audience it lands with, so a Space-only audience never follows it implicitly.
   if ((state.metadata.space || undefined) !== (prevMemo.space || undefined)) {
@@ -190,6 +194,7 @@ export const memoService = {
     const memoData = create(MemoSchema, {
       content: state.content,
       visibility: state.metadata.visibility,
+      diary: state.metadata.diary || undefined,
       attachments: toAttachmentReferences(allAttachments),
       relations: state.metadata.relations,
       location: state.metadata.location,
@@ -217,6 +222,7 @@ export const memoService = {
       content: memo.content,
       metadata: {
         visibility: memo.visibility,
+        diary: memo.diary,
         space: memo.space || undefined,
         attachments: memo.attachments,
         relations: memo.relations,

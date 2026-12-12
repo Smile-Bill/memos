@@ -122,6 +122,20 @@
       "title": "未連結的檔案"
     }
   },
+  "diary": {
+    "account-password": "帳號密碼",
+    "current-password": "目前的日記密碼",
+    "current-password-if-set": "目前的日記密碼（若已設定）",
+    "disable": "停用日記",
+    "empty": "這裡沒有日記條目。",
+    "enable": "啟用日記",
+    "incorrect-password": "密碼不正確。",
+    "lock": "鎖定日記",
+    "password": "日記密碼",
+    "password-length": "請輸入長度為 1 到 72 位元組的密碼。",
+    "reset": "重設日記密碼",
+    "unlock": "解鎖日記"
+  },
   "common": {
     "about": "關於",
     "actions": "操作",
@@ -583,6 +597,9 @@
     "back-to-top": "回到頂端"
   },
   "setting": {
+    "diary": {
+      "label": "日記"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "存取令牌已複製到剪貼簿",
       "access-token-deleted": "存取令牌 `{{description}}` 已刪除",

@@ -42,6 +42,20 @@
     "signin-unavailable-title": "შესვლა მიუწვდომელია",
     "signups-closed-description": "ამ ინსტანციაში ახალი ანგარიშები გამორთულია. თუ წვდომა გჭირდებათ, დაუკავშირდით თქვენს ადმინისტრატორს."
   },
+  "diary": {
+    "account-password": "ანგარიშის პაროლი",
+    "current-password": "დღიურის მიმდინარე პაროლი",
+    "current-password-if-set": "დღიურის მიმდინარე პაროლი (თუ დაყენებულია)",
+    "disable": "დღიურის გამორთვა",
+    "empty": "აქ დღიურის ჩანაწერები არ არის.",
+    "enable": "დღიურის ჩართვა",
+    "incorrect-password": "პაროლი არასწორია.",
+    "lock": "დღიურის დაბლოკვა",
+    "password": "დღიურის პაროლი",
+    "password-length": "გამოიყენეთ 1-დან 72 ბაიტამდე პაროლი.",
+    "reset": "დღიურის პაროლის აღდგენა",
+    "unlock": "დღიურის განბლოკვა"
+  },
   "common": {
     "about": "შესახებ",
     "add": "დამატება",
@@ -503,6 +517,9 @@
     "back-to-top": "ზემოთ დაბრუნება"
   },
   "setting": {
+    "diary": {
+      "label": "დღიური"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "წვდომის ტოკენი დაკოპირდა",
       "access-token-deleted": "წვდომის ტოკენი `{{description}}` წაიშალა",

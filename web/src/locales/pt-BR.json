@@ -42,6 +42,20 @@
     "signin-unavailable-title": "O login não está disponível",
     "signups-closed-description": "Novas contas estão desativadas nesta instância. Entre em contato com seu administrador se precisar de acesso."
   },
+  "diary": {
+    "account-password": "Senha da conta",
+    "current-password": "Senha atual do diário",
+    "current-password-if-set": "Senha atual do diário (se definida)",
+    "disable": "Desativar diário",
+    "empty": "Não há registros do diário aqui.",
+    "enable": "Ativar diário",
+    "incorrect-password": "Senha incorreta.",
+    "lock": "Bloquear diário",
+    "password": "Senha do diário",
+    "password-length": "Use uma senha de 1 a 72 bytes.",
+    "reset": "Redefinir a senha do diário",
+    "unlock": "Desbloquear diário"
+  },
   "common": {
     "about": "Sobre",
     "add": "Adicionar",
@@ -499,6 +513,9 @@
     "back-to-top": "Voltar ao Topo"
   },
   "setting": {
+    "diary": {
+      "label": "Diário"
+    },
     "member": {
       "admin": "Admin",
       "archive-member": "Arquivar membro",

@@ -80,6 +80,20 @@
       "title": "Odpojené nahrávania"
     }
   },
+  "diary": {
+    "account-password": "Heslo účtu",
+    "current-password": "Aktuálne heslo denníka",
+    "current-password-if-set": "Aktuálne heslo denníka (ak je nastavené)",
+    "disable": "Vypnúť denník",
+    "empty": "Nie sú tu žiadne záznamy v denníku.",
+    "enable": "Zapnúť denník",
+    "incorrect-password": "Nesprávne heslo.",
+    "lock": "Zamknúť denník",
+    "password": "Heslo denníka",
+    "password-length": "Použite heslo s dĺžkou 1 až 72 bajtov.",
+    "reset": "Obnoviť heslo denníka",
+    "unlock": "Odomknúť denník"
+  },
   "common": {
     "about": "O",
     "add": "Pridať",
@@ -543,6 +557,9 @@
     "back-to-top": "Späť na začiatok"
   },
   "setting": {
+    "diary": {
+      "label": "Denník"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Prístupový token bol skopírovaný do schránky",
       "access-token-deleted": "Prístupový token `{{description}}` bol odstránený",

@@ -52,6 +52,7 @@ export interface InitialEditorStateOptions {
   draftKey: string;
   initialFocusMode?: boolean;
   defaultVisibility?: Visibility;
+  defaultDiary?: boolean;
   defaultCreateTime?: Date;
   defaultLocation?: Location;
   /** Whether the draft may carry a Space of its own; a comment's Space is its parent's. */
@@ -69,6 +70,7 @@ export function initialEditorState({
   draftKey,
   initialFocusMode = false,
   defaultVisibility,
+  defaultDiary,
   defaultCreateTime,
   defaultLocation,
   canChooseSpace = false,
@@ -79,7 +81,7 @@ export function initialEditorState({
     return { ...base, ...memoService.fromMemo(memo) };
   }
   const draft = cacheService.loadDraft(draftKey);
-  const visibility = draft.visibility ?? defaultVisibility ?? base.metadata.visibility;
+  const visibility = defaultDiary ? Visibility.PRIVATE : (draft.visibility ?? defaultVisibility ?? base.metadata.visibility);
   return {
     ...base,
     content: draft.content,
@@ -88,6 +90,7 @@ export function initialEditorState({
       attachments: draft.attachments.length > 0 ? draft.attachments : base.metadata.attachments,
       location: draft.location === null ? undefined : (draft.location ?? defaultLocation),
       visibility,
+      diary: defaultDiary,
       space: canChooseSpace ? draft.space : undefined,
     },
     timestamps: defaultCreateTime ? { createTime: defaultCreateTime, updateTime: defaultCreateTime } : base.timestamps,

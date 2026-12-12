@@ -13,6 +13,7 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 
 	"github.com/usememos/memos/core/access"
+	"github.com/usememos/memos/core/diary"
 	"github.com/usememos/memos/core/memopayload"
 	"github.com/usememos/memos/internal/ratelimit"
 	apipb "github.com/usememos/memos/proto/gen/api"
@@ -94,7 +95,9 @@ func (s *APIService) CreateMemo(ctx context.Context, request *apipb.CreateMemoRe
 		return nil, errors.Wrap(err, "failed to convert memo")
 	}
 	if parentMemo != nil {
-		s.createMemoCommentNotification(ctx, user.ID, memo, parentMemo)
+		if !memo.Diary {
+			s.createMemoCommentNotification(ctx, user.ID, memo, parentMemo)
+		}
 		if err := s.DispatchMemoCommentCreatedWebhook(ctx, memo, parentMemo, parentMemo.CreatorID); err != nil {
 			slog.Warn("Failed to dispatch memo comment created webhook", slog.Any("err", err))
 		}
@@ -273,9 +276,7 @@ func (s *APIService) GetMemo(ctx context.Context, request *apipb.GetMemoRequest)
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
 	}
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{
-		UID: &memoUID,
-	})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 	if err != nil {
 		return nil, err
 	}
@@ -328,8 +329,11 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 		return nil, status.Errorf(codes.InvalidArgument, "update mask is required")
 	}
 
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{UID: &memoUID})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 	if err != nil {
+		if _, ok := status.FromError(err); ok {
+			return nil, err
+		}
 		return nil, status.Errorf(codes.Internal, "failed to get memo: %v", err)
 	}
 	if memo == nil {
@@ -384,6 +388,28 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 		}
 		update.Visibility = &nextVisibility
 	}
+	isDiary := memo.Diary
+	if updatePaths["diary"] {
+		isDiary = request.Memo.GetDiary()
+		update.Diary = &isDiary
+		if isDiary && !memo.Diary {
+			if memo.CreatorID != user.ID {
+				return nil, status.Error(codes.PermissionDenied, "only the creator can move a memo into their diary")
+			}
+			if !updatePaths["visibility"] {
+				nextVisibility = store.Private
+				update.Visibility = &nextVisibility
+			}
+		}
+	}
+	if err := diary.ValidateVisibility(isDiary, nextVisibility); err != nil {
+		return nil, diaryError(err)
+	}
+	if isDiary && !memo.Diary {
+		if err := s.requireUnlockedDiary(ctx, user.ID); err != nil {
+			return nil, err
+		}
+	}
 	spaceChanged := !sameOptionalInt32(memo.SpaceID, nextSpaceID)
 	// A removed author receives a lifecycle exception only for a real withdraw
 	// or move. Merely including the current Space in the mask must not smuggle
@@ -412,7 +438,7 @@ func (s *APIService) UpdateMemo(ctx context.Context, request *apipb.UpdateMemoRe
 	for _, path := range request.UpdateMask.Paths {
 		// Collaboration fields were validated together above so placement and
 		// audience transitions cannot be observed independently.
-		if path == "visibility" || path == "space" {
+		if path == "visibility" || path == "space" || path == "diary" {
 			continue
 		}
 		if path == "content" {
@@ -523,9 +549,7 @@ func (s *APIService) DeleteMemo(ctx context.Context, request *apipb.DeleteMemoRe
 	if err != nil {
 		return nil, status.Errorf(codes.InvalidArgument, "invalid memo name: %v", err)
 	}
-	memo, err := s.Store.GetMemo(ctx, &store.FindMemo{
-		UID: &memoUID,
-	})
+	memo, err := s.getNamedMemo(ctx, store.FindMemo{UID: &memoUID})
 	if err != nil {
 		return nil, err
 	}

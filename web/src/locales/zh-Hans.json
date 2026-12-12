@@ -79,6 +79,20 @@
     "banner-title": "Memos 演示站",
     "deploy-link": "部署你的 Memos"
   },
+  "diary": {
+    "account-password": "账号密码",
+    "current-password": "当前日记密码",
+    "current-password-if-set": "当前日记密码（若已设置）",
+    "disable": "停用日记",
+    "empty": "这里没有日记条目。",
+    "enable": "启用日记",
+    "incorrect-password": "密码不正确。",
+    "lock": "锁定日记",
+    "password": "日记密码",
+    "password-length": "请输入长度为 1 到 72 字节的密码。",
+    "reset": "重置日记密码",
+    "unlock": "解锁日记"
+  },
   "common": {
     "about": "关于",
     "actions": "操作",
@@ -535,6 +549,9 @@
     "back-to-top": "回到顶部"
   },
   "setting": {
+    "diary": {
+      "label": "日记"
+    },
     "member": {
       "active": "启用中",
       "admin": "管理员",

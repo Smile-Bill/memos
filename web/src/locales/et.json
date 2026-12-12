@@ -80,6 +80,20 @@
       "title": "Linkimata üleslaadimised"
     }
   },
+  "diary": {
+    "account-password": "Konto parool",
+    "current-password": "Praegune päeviku parool",
+    "current-password-if-set": "Praegune päeviku parool (kui määratud)",
+    "disable": "Keela päevik",
+    "empty": "Siin pole päevikukirjeid.",
+    "enable": "Luba päevik",
+    "incorrect-password": "Vale parool.",
+    "lock": "Lukusta päevik",
+    "password": "Päeviku parool",
+    "password-length": "Kasuta 1–72 baidi pikkust parooli.",
+    "reset": "Lähtesta päeviku parool",
+    "unlock": "Ava päeviku lukk"
+  },
   "common": {
     "about": "Umbes",
     "add": "Lisa",
@@ -541,6 +555,9 @@
     "back-to-top": "Tagasi üles"
   },
   "setting": {
+    "diary": {
+      "label": "Päevik"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Juurdepääsuluba kopeeriti lõikelauale",
       "access-token-deleted": "Juurdepääsuluba `{{description}}` on kustutatud",

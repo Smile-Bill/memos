@@ -80,6 +80,20 @@
       "title": "Încărcări deconectate"
     }
   },
+  "diary": {
+    "account-password": "Parola contului",
+    "current-password": "Parola actuală a jurnalului",
+    "current-password-if-set": "Parola actuală a jurnalului (dacă este setată)",
+    "disable": "Dezactivează jurnalul",
+    "empty": "Nu există însemnări aici.",
+    "enable": "Activează jurnalul",
+    "incorrect-password": "Parolă incorectă.",
+    "lock": "Blochează jurnalul",
+    "password": "Parola jurnalului",
+    "password-length": "Folosește o parolă de la 1 la 72 de octeți.",
+    "reset": "Resetează parola jurnalului",
+    "unlock": "Deblochează jurnalul"
+  },
   "common": {
     "about": "Despre",
     "add": "Adăuga",
@@ -542,6 +556,9 @@
     "back-to-top": "Înapoi sus"
   },
   "setting": {
+    "diary": {
+      "label": "Jurnal"
+    },
     "access-token": {
       "access-token-copied-to-clipboard": "Token de acces copiat în clipboard",
       "access-token-deleted": "Jetonul de acces `{{description}}` a fost șters",

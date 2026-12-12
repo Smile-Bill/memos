@@ -42,6 +42,20 @@
     "signin-unavailable-title": "Masuk tidak tersedia",
     "signups-closed-description": "Akun baru dinonaktifkan pada instance ini. Hubungi administrator Anda jika Anda memerlukan akses."
   },
+  "diary": {
+    "account-password": "Kata sandi akun",
+    "current-password": "Kata sandi buku harian saat ini",
+    "current-password-if-set": "Kata sandi buku harian saat ini (jika sudah diatur)",
+    "disable": "Nonaktifkan buku harian",
+    "empty": "Tidak ada entri buku harian di sini.",
+    "enable": "Aktifkan buku harian",
+    "incorrect-password": "Kata sandi salah.",
+    "lock": "Kunci buku harian",
+    "password": "Kata sandi buku harian",
+    "password-length": "Gunakan kata sandi sepanjang 1 hingga 72 bita.",
+    "reset": "Atur ulang kata sandi buku harian",
+    "unlock": "Buka kunci buku harian"
+  },
   "common": {
     "about": "Tentang",
     "add": "Tambah",
@@ -498,6 +512,9 @@
     "back-to-top": "Kembali ke Atas"
   },
   "setting": {
+    "diary": {
+      "label": "Buku harian"
+    },
     "member": {
       "admin": "Admin",
       "archive-member": "Arsip anggota",

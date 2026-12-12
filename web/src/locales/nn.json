@@ -117,6 +117,20 @@
     "previous-year": "Førre år",
     "select-month": "Vel månad"
   },
+  "diary": {
+    "account-password": "Kontopassord",
+    "current-password": "Noverande dagbokpassord",
+    "current-password-if-set": "Noverande dagbokpassord (viss det er sett)",
+    "disable": "Slå av dagboka",
+    "empty": "Ingen dagbokoppføringar her.",
+    "enable": "Slå på dagboka",
+    "incorrect-password": "Feil passord.",
+    "lock": "Lås dagboka",
+    "password": "Dagbokpassord",
+    "password-length": "Bruk eit passord på 1 til 72 byte.",
+    "reset": "Tilbakestill dagbokpassordet",
+    "unlock": "Lås opp dagboka"
+  },
   "common": {
     "about": "Om",
     "actions": "Handlingar",
@@ -620,6 +634,9 @@
     "text": "Tekst"
   },
   "setting": {
+    "diary": {
+      "label": "Dagbok"
+    },
     "access-token": {
       "about-description": "Ein personleg åtgangslykel (PAT) er ein løynd lykel som autentiserer API-førespurnader på vegner av kontoen din. Alle appar og skript som har ein slik lykel, til dømes ein MCP-tenar, eit kommandolineverkty eller ein mobilklient, kan gjera alt du kan gjera i Memos, til lykelen går ut eller du slettar han. Send han som Bearer-legitimasjon i Authorization-hovudfeltet:",
       "access-token-copied-to-clipboard": "Åtgangslykelen er kopiert til utklippstavla",
