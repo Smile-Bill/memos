@@ -179,6 +179,8 @@ func (s *FileServerService) serveAttachmentFile(w http.ResponseWriter, r *http.R
 	}
 	if readClass == access.MemoReadClassPublic {
 		w.Header().Set("Cache-Control", publicAttachmentCacheControl)
+	} else if readClass == access.MemoReadClassDiary {
+		w.Header().Set("X-Memos-Diary", "true")
 	}
 	// External attachments carry no blob; their reference is the upstream URL
 	// the content lives at, so they are answered with a redirect.
@@ -766,7 +768,7 @@ func (s *FileServerService) checkAttachmentPermission(ctx context.Context, r *ht
 		if !unlocked {
 			return access.MemoReadClassPrivate, &httphandler.Error{Code: http.StatusUnauthorized, Message: "diary is locked"}
 		}
-		return access.MemoReadClassPrivate, nil
+		return access.MemoReadClassDiary, nil
 	}
 
 	allowAnonymous, err := s.Store.AllowsAnonymousAccess(ctx)

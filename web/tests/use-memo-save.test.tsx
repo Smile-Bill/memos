@@ -33,7 +33,13 @@ vi.mock("@/components/MemoEditor/edit/state", () => ({
       setTimestamps: () => ({ type: "set-timestamps" }),
     },
     dispatch: mocks.dispatch,
-    getState: () => ({ ui: { isLoading: { saving: mocks.saving } }, timestamps: mocks.timestamps }),
+    getState: () => ({
+      ui: { isLoading: { saving: mocks.saving } },
+      timestamps: mocks.timestamps,
+      metadata: {},
+      content: "",
+      localFiles: [],
+    }),
   }),
 }));
 

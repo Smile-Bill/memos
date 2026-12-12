@@ -51,7 +51,16 @@ const catalog = [
   create(AIProviderTypeInfoSchema, { type: ProviderType.OPENAI_COMPATIBLE, capabilities: [text(), speech()] }),
 ];
 let modelListing: { isPending: boolean; error: unknown; data?: string[] } = { isPending: false, error: null, data: [] };
-vi.mock("@/hooks/useAIQueries", () => ({ useAIProviderTypes: () => catalog, useAIProviderModels: () => modelListing }));
+vi.mock("@tanstack/react-query", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@tanstack/react-query")>()),
+  useQueryClient: () => ({ invalidateQueries: vi.fn() }),
+}));
+vi.mock("@/hooks/useAIQueries", () => ({
+  aiKeys: { embeddingIndexStatus: ["aiEmbeddingIndexStatus"] },
+  useAIProviderTypes: () => catalog,
+  useAIProviderModels: () => modelListing,
+  useEmbeddingIndexStatus: () => ({ data: undefined }),
+}));
 
 beforeEach(() => {
   aiSetting = create(InstanceSetting_AISettingSchema);
@@ -221,7 +230,7 @@ it("tries the saved settings in each feature's playground", async () => {
   expect(tags.getByText("Voice · saved")).toBeVisible();
   expect(tags.getByText("Uses the saved settings. Save to try your changes.")).toBeVisible();
   expect(tags.getByRole("button", { name: "Suggest tags" })).toBeDisabled();
-  fireEvent.change(tags.getByLabelText("Note"), { target: { value: "Planted tomatoes today." } });
+  fireEvent.change(tags.getByLabelText("Sample text"), { target: { value: "Planted tomatoes today." } });
   suggest.mockResolvedValueOnce(create(SuggestTagsResponseSchema, { tags: ["garden"] }));
   fireEvent.click(tags.getByRole("button", { name: "Suggest tags" }));
   expect(await tags.findByText("garden")).toBeVisible();
@@ -278,11 +287,11 @@ it("says why a stored key no longer applies, and saves the provider dialog with 
 
   fireEvent.change(dialog.getByLabelText("Endpoint"), { target: { value: "https://other.example.com/v1" } });
   expect(dialog.queryByText(/Current key/)).toBeNull();
-  expect(dialog.getByText("Changing the type or endpoint needs the API key again.")).toBeVisible();
+  expect(dialog.getByText("Enter the API key again if you change the provider type or endpoint.")).toBeVisible();
   const saves = updateSetting.mock.calls.length;
   fireEvent.click(dialog.getByRole("button", { name: "Save" }));
   expect(dialog.getByLabelText("API key")).toBeInvalid();
-  expect(dialog.getAllByText("Changing the type or endpoint needs the API key again.").length).toBeGreaterThan(0);
+  expect(dialog.getAllByText("Enter the API key again if you change the provider type or endpoint.").length).toBeGreaterThan(0);
   expect(dialog.getByLabelText("API key")).toHaveFocus();
   expect(updateSetting.mock.calls).toHaveLength(saves);
 
@@ -378,4 +387,46 @@ it("requires the address of a compatible API and shows where requests go", async
   expect(updateSetting.mock.calls).toHaveLength(saves);
   fireEvent.change(dialog.getByLabelText("Endpoint"), { target: { value: "http://gpu-box:8000/v1/" } });
   expect(dialog.getByText("Requests go to http://gpu-box:8000/v1/chat/completions")).toBeVisible();
+});
+
+it("shows the request URL the server makes of a service's address", async () => {
+  render(<AISection />);
+  fireEvent.click(screen.getByRole("button", { name: "Add provider" }));
+  const dialog = within(await screen.findByRole("dialog"));
+  const chooseType = async (name: string) => {
+    fireEvent.click(dialog.getByRole("combobox", { name: "Provider type" }));
+    const option = await screen.findByRole("option", { name });
+    fireEvent.pointerDown(option, { pointerType: "mouse" });
+    fireEvent.click(option);
+  };
+  const typeEndpoint = (value: string) => fireEvent.change(dialog.getByLabelText("Endpoint"), { target: { value } });
+
+  // An address without a path is the service at that address: it takes the path of the type's API.
+  await chooseType("Ollama");
+  expect(dialog.queryByText(/Requests go to/)).toBeNull();
+  typeEndpoint("http://192.168.1.10:11434");
+  expect(dialog.getByText("Requests go to http://192.168.1.10:11434/v1/chat/completions")).toBeVisible();
+  typeEndpoint("https://example.com/ollama/");
+  expect(dialog.getByText("Requests go to https://example.com/ollama/chat/completions")).toBeVisible();
+
+  // The Messages API adds /v1 itself.
+  await chooseType("Anthropic");
+  typeEndpoint("https://proxy.example.com/v1");
+  expect(dialog.getByText("Requests go to https://proxy.example.com/v1/messages")).toBeVisible();
+  // To the server /v1/. does not end in /v1, so it is kept, and the request resolves the dot segment away.
+  typeEndpoint("https://proxy.example.com/v1/.");
+  expect(dialog.getByText("Requests go to https://proxy.example.com/v1/v1/messages")).toBeVisible();
+  typeEndpoint("https://v1");
+  expect(dialog.getByText("Requests go to https://v1/v1/messages")).toBeVisible();
+
+  await chooseType("OpenAI");
+  typeEndpoint("https://proxy.example.com");
+  expect(dialog.getByText("Requests go to https://proxy.example.com/v1/chat/completions")).toBeVisible();
+  // A base URL with a query is refused on save, so it has no request URL to show.
+  typeEndpoint("https://proxy.example.com/v1?api-version=1");
+  expect(dialog.queryByText(/Requests go to/)).toBeNull();
+  typeEndpoint("proxy.example.com:8080/v1");
+  expect(dialog.queryByText(/Requests go to/)).toBeNull();
+  typeEndpoint("");
+  expect(dialog.getByText("Leave empty to use the official provider endpoint.")).toBeVisible();
 });
