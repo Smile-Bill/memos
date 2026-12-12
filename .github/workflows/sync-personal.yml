@@ -1,0 +1,81 @@
+name: Sync Upstream Stable
+
+on:
+  schedule:
+    - cron: "23 1 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-personal
+
+jobs:
+  sync:
+    if: github.repository == 'Smile-Bill/memos' && github.ref == 'refs/heads/personal'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout personal branch
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.PERSONAL_SYNC_TOKEN || github.token }}
+
+      - name: Open a pull request for the latest stable release
+        env:
+          GH_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN || github.token }}
+          HAS_WORKFLOW_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN != '' }}
+        shell: bash
+        run: |
+          set -u
+
+          tag="$(gh api repos/usememos/memos/releases/latest --jq .tag_name)"
+          if [[ ! "$tag" =~ ^[1-9][0-9]\.(0[1-9]|1[0-2])\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::Unexpected upstream stable release tag: $tag"
+            exit 1
+          fi
+
+          git fetch --no-tags https://github.com/usememos/memos.git "refs/tags/$tag"
+          upstream_commit="$(git rev-parse 'FETCH_HEAD^{commit}')"
+          if git merge-base --is-ancestor "$upstream_commit" HEAD; then
+            printf 'Upstream stable %s is already on personal.\n' "$tag" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          branch="sync/$tag"
+          pr_url="$(gh pr list --repo "$GITHUB_REPOSITORY" --base personal --head "$branch" --state open --json url --jq '.[0].url // empty')"
+          if [[ -n "$pr_url" ]]; then
+            printf 'Sync pull request already open: %s\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          remote_branch="$(git ls-remote origin "refs/heads/$branch")"
+          if [[ -n "$remote_branch" ]]; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            if ! git merge-base --is-ancestor "$upstream_commit" FETCH_HEAD; then
+              echo "::error::$branch already exists without upstream $tag. Review the branch before retrying."
+              exit 1
+            fi
+          else
+            git switch -c "$branch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            if ! git merge --no-ff -m "Merge upstream stable $tag" "$upstream_commit"; then
+              printf 'Upstream %s needs a manual merge on branch %s.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            if [[ "$HAS_WORKFLOW_TOKEN" != true ]] && ! git diff --quiet HEAD^1 HEAD -- .github/workflows/; then
+              printf 'Upstream %s changes GitHub Actions files. Push %s manually or configure PERSONAL_SYNC_TOKEN.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+
+          gh pr create --repo "$GITHUB_REPOSITORY" --base personal --head "$branch" \
+            --title "chore(sync): merge upstream stable $tag" \
+            --body "Upstream release: https://github.com/usememos/memos/releases/tag/$tag
+
+          Use a merge commit to preserve upstream history. Publishing a personal image is a separate tag push." \
+            >> "$GITHUB_STEP_SUMMARY"
