@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
+  pull-requests: read
 
 concurrency:
   group: sync-personal
@@ -23,10 +23,10 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.PERSONAL_SYNC_TOKEN || github.token }}
 
-      - name: Open a pull request for the latest stable release
+      - name: Check upstream and open a sync pull request
         env:
           GH_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN || github.token }}
-          HAS_WORKFLOW_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN != '' }}
+          HAS_SYNC_TOKEN: ${{ secrets.PERSONAL_SYNC_TOKEN != '' }}
         shell: bash
         run: |
           set -u
@@ -50,6 +50,11 @@ jobs:
             printf 'Sync pull request already open: %s\n' "$pr_url" >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          if [[ "$HAS_SYNC_TOKEN" != true ]]; then
+            printf 'Upstream stable %s is available. Merge it on %s locally or configure PERSONAL_SYNC_TOKEN to open the pull request automatically.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Upstream stable $tag is available and needs a sync pull request."
+            exit 1
+          fi
 
           remote_branch="$(git ls-remote origin "refs/heads/$branch")"
           if [[ -n "$remote_branch" ]]; then
@@ -64,10 +69,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             if ! git merge --no-ff -m "Merge upstream stable $tag" "$upstream_commit"; then
               printf 'Upstream %s needs a manual merge on branch %s.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
-              exit 1
-            fi
-            if [[ "$HAS_WORKFLOW_TOKEN" != true ]] && ! git diff --quiet HEAD^1 HEAD -- .github/workflows/; then
-              printf 'Upstream %s changes GitHub Actions files. Push %s manually or configure PERSONAL_SYNC_TOKEN.\n' "$tag" "$branch" >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             git push origin "HEAD:refs/heads/$branch"
